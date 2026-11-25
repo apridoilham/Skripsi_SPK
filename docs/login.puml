@@ -1,0 +1,40 @@
+@startuml Sequence_Diagram_Login
+title Sequence Diagram UC-02 — Login
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 150
+skinparam responseMessageBelowArrow true
+skinparam BoxPadding 8
+
+actor "Semua Aktor" as Actor
+boundary "loginView" as View
+control "authController" as Controller
+entity "usersModel" as Model
+database "users" as DB
+
+Actor -> View : 1. Mengakses halaman aplikasi
+activate View
+View --> Actor : 2. Menampilkan form Login
+Actor -> View : 3. Mengisi username atau email dan kata sandi
+Actor -> View : 4. Klik tombol "Masuk"
+View -> Controller : 5. Memvalidasi kredensial pengguna
+activate Controller
+Controller -> Model : 6. Mencari akun berdasarkan username atau email
+activate Model
+Model -> DB : 7. Mengambil data akun pengguna
+activate DB
+DB --> Model : 8. Mengembalikan data akun pengguna
+deactivate DB
+Model --> Controller : 9. Mengembalikan data akun untuk pemeriksaan kredensial
+deactivate Model
+
+alt Kredensial valid
+    Controller -> Controller : 10. Membuat token autentikasi
+    Controller --> View : 11. Mengarahkan aktor ke halaman awal sesuai role
+else Input tidak valid atau sesi telah berakhir
+    Controller --> View : 12. Menampilkan pesan error dan kembali ke langkah 2
+end
+
+deactivate Controller
+deactivate View
+@enduml

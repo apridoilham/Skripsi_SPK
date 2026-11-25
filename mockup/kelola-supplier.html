@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kelola Data Supplier · SPK Supplier</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-layout supplier-layout">
+    <aside class="sidebar">
+      <a class="side-brand" href="login.html"><span class="brand-box"></span><span>SPK Supplier</span></a>
+      <div class="profile-box"><span class="avatar-box"></span><span class="profile-copy"><span class="placeholder-line"></span><span class="placeholder-line short"></span></span></div>
+      <p class="nav-caption">MENU</p>
+      <nav class="navigation" aria-label="Menu Staf Pengadaan">
+        <a class="nav-link active" href="kelola-supplier.html"><span class="nav-icon"></span><span>Kelola Data Supplier</span></a>
+      </nav>
+      <div class="side-bottom"><a class="logout-link" href="login.html">□ &nbsp; Keluar</a></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><span class="topbar-title">Kelola Data Supplier</span><span class="role-box" aria-label="Placeholder peran"></span></header>
+      <div class="content">
+        <div class="page-heading"><div><h1>Kelola Data Supplier</h1><p>Lihat, tambah, ubah, atau hapus data supplier.</p></div><button class="wire-button" type="button">＋ &nbsp; Tambah supplier</button></div>
+        <section class="supplier-list-card">
+          <div class="supplier-list-heading"><h2>Daftar supplier</h2><span>[jumlah] data</span></div>
+          <div class="supplier-table-wrap">
+            <table class="supplier-table">
+              <thead>
+                <tr>
+                  <th>ID SUPPLIER</th>
+                  <th>NAMA<br>SUPPLIER</th>
+                  <th>ALAMAT</th>
+                  <th>NO<br>TELEPON</th>
+                  <th>EMAIL</th>
+                  <th>[KRITERIA]</th>
+                  <th>[KRITERIA]</th>
+                  <th>AKSI</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="supplier-cell-placeholder id"></span></td>
+                  <td><span class="supplier-cell-placeholder name"></span></td>
+                  <td><span class="supplier-cell-placeholder address"></span></td>
+                  <td><span class="supplier-cell-placeholder phone"></span></td>
+                  <td><span class="supplier-cell-placeholder email"></span></td>
+                  <td><span class="supplier-cell-placeholder value"></span></td>
+                  <td><span class="supplier-cell-placeholder value"></span></td>
+                  <td><div class="row-actions"><span class="square-action"></span><span class="square-action"></span></div></td>
+                </tr>
+                <tr>
+                  <td><span class="supplier-cell-placeholder id"></span></td>
+                  <td><span class="supplier-cell-placeholder name"></span></td>
+                  <td><span class="supplier-cell-placeholder address"></span></td>
+                  <td><span class="supplier-cell-placeholder phone"></span></td>
+                  <td><span class="supplier-cell-placeholder email"></span></td>
+                  <td><span class="supplier-cell-placeholder value"></span></td>
+                  <td><span class="supplier-cell-placeholder value"></span></td>
+                  <td><div class="row-actions"><span class="square-action"></span><span class="square-action"></span></div></td>
+                </tr>
+                <tr>
+                  <td><span class="supplier-cell-placeholder id"></span></td>
+                  <td><span class="supplier-cell-placeholder name"></span></td>
+                  <td><span class="supplier-cell-placeholder address"></span></td>
+                  <td><span class="supplier-cell-placeholder phone"></span></td>
+                  <td><span class="supplier-cell-placeholder email"></span></td>
+                  <td><span class="supplier-cell-placeholder value"></span></td>
+                  <td><span class="supplier-cell-placeholder value"></span></td>
+                  <td><div class="row-actions"><span class="square-action"></span><span class="square-action"></span></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="supplier-pager"><span>Menampilkan [rentang] dari [total] data</span><div><span class="pager-arrow"></span><span class="pager-label">Halaman [x] dari [y]</span><span class="pager-arrow"></span></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

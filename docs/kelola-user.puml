@@ -1,0 +1,110 @@
+@startuml Sequence_Diagram_Kelola_Data_User
+title Sequence Diagram UC-01 — Kelola Data User
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 150
+skinparam responseMessageBelowArrow true
+skinparam BoxPadding 8
+
+actor "Admin" as Aktor
+boundary "usersView" as View
+control "usersController" as Controller
+entity "usersModel" as Model
+database "users" as Tabel
+
+Aktor -> View : 1. Klik menu "Kelola Data User"
+activate View
+View -> Controller : 2. Meminta daftar user
+activate Controller
+Controller -> Model : 3. Mengambil daftar user
+activate Model
+Model -> Tabel : 4. Membaca data user
+activate Tabel
+Tabel --> Model : 5. Mengembalikan data user
+deactivate Tabel
+Model --> Controller : 6. Mengembalikan daftar user
+deactivate Model
+Controller --> View : 7. Mengirim daftar user
+deactivate Controller
+View --> Aktor : 8. Menampilkan daftar user
+
+group Tambah user
+    Aktor -> View : 9. Klik tombol "Tambah"
+    View --> Aktor : 10. Menampilkan form tambah user baru
+    Aktor -> View : 11. Input data user baru
+    Aktor -> View : 12. Klik tombol "Simpan user"
+    View -> Controller : 13. Mengirim input user
+    activate Controller
+    Controller -> Controller : 14. Memvalidasi input
+    alt Input valid
+        Controller -> Model : 15. Menyimpan data
+        activate Model
+        Model -> Tabel : 16. Menyimpan data user
+        activate Tabel
+        Tabel --> Model : 17. Data user tersimpan
+        deactivate Tabel
+        Model --> Controller : 18. Data user tersimpan
+        deactivate Model
+        Controller --> View : 19. Mengirim hasil penyimpanan
+        deactivate Controller
+        View --> Aktor : 20. Menampilkan pesan sukses
+    else Input tidak valid
+        Controller --> View : 21. Hasil validasi tidak valid
+        deactivate Controller
+        View --> Aktor : 22. Menampilkan pesan gagal dan kembali\nke langkah 10
+    end
+end
+
+group Ubah user
+    Aktor -> View : 23. Aktor klik tombol "Edit"
+    View --> Aktor : 24. Sistem menampilkan form edit user
+    Aktor -> View : 25. Aktor ubah data user
+    Aktor -> View : 26. Aktor klik "Simpan Perubahan"
+    View -> Controller : 27. Mengirim perubahan data user
+    activate Controller
+    Controller -> Controller : 28. Sistem memvalidasi input
+    alt Input valid
+        Controller -> Model : 29. Menyimpan data
+        activate Model
+        Model -> Tabel : 30. Memperbarui data user
+        activate Tabel
+        Tabel --> Model : 31. Data user diperbarui
+        deactivate Tabel
+        Model --> Controller : 32. Data user tersimpan
+        deactivate Model
+        Controller --> View : 33. Mengirim hasil perubahan
+        deactivate Controller
+        View --> Aktor : 34. Menampilkan pesan sukses
+    else Input tidak valid
+        Controller --> View : 35. Hasil validasi tidak valid
+        deactivate Controller
+        View --> Aktor : 36. Menampilkan pesan gagal dan kembali\nke langkah 24
+    end
+end
+
+group Hapus user
+    Aktor -> View : 37. Aktor klik tombol "Hapus"
+    View --> Aktor : 38. Sistem menampilkan dialog "Yakin Hapus?"
+    alt Aktor memilih Konfirmasi "OK"
+        Aktor -> View : 39. Aktor memilih Konfirmasi "OK"
+        View -> Controller : 40. Meminta penghapusan data user
+        activate Controller
+        Controller -> Model : 41. Sistem menghapus data
+        activate Model
+        Model -> Tabel : 42. Menghapus data user
+        activate Tabel
+        Tabel --> Model : 43. Data user terhapus
+        deactivate Tabel
+        Model --> Controller : 44. Data user terhapus
+        deactivate Model
+        Controller --> View : 45. Hasil penghapusan
+        deactivate Controller
+        View --> Aktor : 46. Sistem menampilkan pesan sukses
+    else Aktor memilih Konfirmasi "Batal"
+        Aktor -> View : 47. Aktor memilih Konfirmasi "Batal"
+        View --> Aktor : 48. Sistem kembali ke langkah 8
+    end
+end
+
+deactivate View
+@enduml

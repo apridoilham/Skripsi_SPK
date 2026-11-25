@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Black Box Testing SPK Supplier</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      color: #171717;
+      font-family: Arial, sans-serif;
+      font-size: 9pt;
+      line-height: 1.28;
+      margin: 0;
+    }
+    .test-page {
+      background: #fff;
+      margin: 0 auto;
+      padding: 16mm 14mm 15mm;
+      width: 210mm;
+    }
+    h1 {
+      font-size: 14pt;
+      margin: 0 0 1.5mm;
+      text-align: center;
+    }
+    .subtitle {
+      color: #4b5563;
+      font-size: 9pt;
+      margin: 0 0 4mm;
+      text-align: center;
+    }
+    h2 { font-size: 11pt; margin: 0 0 2mm; }
+    .table-title {
+      font-family: "Times New Roman", serif;
+      font-size: 11pt;
+      margin: 4mm 0 2mm;
+      text-align: center;
+    }
+    .intro {
+      border-left: 2px solid #64748b;
+      color: #374151;
+      font-size: 8pt;
+      margin: 0 0 3mm;
+      padding: 1.5mm 2.5mm;
+    }
+    table {
+      border-collapse: collapse;
+      table-layout: fixed;
+      width: 100%;
+    }
+    th, td {
+      border: 1px solid #333;
+      font-family: "Times New Roman", serif;
+      font-size: 8.8pt;
+      padding: 1.7mm 1.8mm;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    th { font-size: 9pt; text-align: center; }
+    th:nth-child(1), td:nth-child(1) { text-align: center; width: 7%; }
+    th:nth-child(2) { width: 27%; }
+    th:nth-child(3) { width: 15%; }
+    th:nth-child(4) { width: 41%; }
+    th:nth-child(5), td:nth-child(5) { text-align: center; width: 10%; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    .note {
+      color: #4b5563;
+      font-size: 7.5pt;
+      margin: 2.5mm 0 0;
+    }
+    .footer {
+      border-top: 1px solid #9ca3af;
+      color: #6b7280;
+      font-size: 7.5pt;
+      margin-top: 4mm;
+      padding-top: 1.5mm;
+      text-align: center;
+    }
+    .page-break { break-before: page; page-break-before: always; }
+  </style>
+</head>
+<body>
+  <section class="test-page">
+    <h1>Black Box Testing Sistem SPK Seleksi Supplier</h1>
+    <p class="subtitle">Pengujian fungsional berdasarkan masukan, aksi pengguna, dan keluaran yang tampak pada aplikasi</p>
+    <p class="intro"><strong>Status dokumen:</strong> Kasus uji dan hasil yang diharapkan disusun dari implementasi aplikasi. Kolom “Hasil” belum diisi karena skenario belum dijalankan sebagai pengujian manual end-to-end; isi dengan OK/Gagal setelah pelaksanaan. “Tidak diuji” bukan bukti bahwa skenario lulus.</p>
+    <p class="table-title">Tabel 4.41 Hasil Black Box Testing Kelola Data User</p>
+    <h2>Use Case UC-01 — Kelola Data User</h2>
+    <table>
+      <thead><tr><th>No</th><th>Proses</th><th>Aktor</th><th>Hasil yang diharapkan</th><th>Hasil</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Membuka menu “Kelola Data User”.</td><td>Admin</td><td>Sistem menampilkan daftar user dengan ID, username, nama lengkap, email, nomor handphone, role, dan aksi yang tersedia.</td><td>Belum diuji</td></tr>
+        <tr><td>2</td><td>Menekan tombol “Tambah”.</td><td>Admin</td><td>Sistem menampilkan formulir “Tambah user baru” dengan kolom data akun dan role. ID user dibuat ketika data disimpan, bukan saat formulir dibuka.</td><td>Belum diuji</td></tr>
+        <tr><td>3</td><td>Mengisi data user valid lalu menekan “Simpan”.</td><td>Admin</td><td>Sistem menyimpan akun, membuat ID berurutan, menyimpan kata sandi dalam bentuk hash, menampilkan pesan berhasil, dan memperbarui daftar user.</td><td>Belum diuji</td></tr>
+        <tr><td>4</td><td>Mengirim data user yang tidak lengkap/tidak valid, email tidak valid atau sudah dipakai, username/email duplikat, nomor handphone tidak valid, atau kata sandi di luar 8–255 karakter.</td><td>Admin</td><td>Sistem menolak penyimpanan, menampilkan pesan validasi, dan tidak menambahkan akun.</td><td>Belum diuji</td></tr>
+        <tr><td>5</td><td>Menekan “Batal” pada formulir tambah user.</td><td>Admin</td><td>Sistem menutup formulir tanpa menyimpan data dan daftar user tidak berubah.</td><td>Belum diuji</td></tr>
+        <tr><td>6</td><td>Menekan “Edit” pada salah satu user.</td><td>Admin</td><td>Sistem menampilkan formulir edit dengan data user terpilih.</td><td>Belum diuji</td></tr>
+        <tr><td>7</td><td>Mengubah data dengan nilai valid lalu menekan “Simpan Perubahan”.</td><td>Admin</td><td>Sistem menyimpan perubahan, menampilkan pesan berhasil, dan menampilkan data user terbaru pada daftar.</td><td>Belum diuji</td></tr>
+        <tr><td>8</td><td>Mengubah data dengan nilai tidak valid atau mencoba mengganti role akun sendiri.</td><td>Admin</td><td>Sistem menolak perubahan, menampilkan pesan kesalahan, dan mempertahankan data sebelumnya.</td><td>Belum diuji</td></tr>
+        <tr><td>9</td><td>Menekan “Hapus” pada user.</td><td>Admin</td><td>Sistem menampilkan dialog konfirmasi penghapusan.</td><td>Belum diuji</td></tr>
+        <tr><td>10</td><td>Memilih “OK” pada dialog konfirmasi hapus user lain.</td><td>Admin</td><td>Sistem menghapus user yang dipilih, memuat ulang daftar, dan menampilkan pesan berhasil.</td><td>Belum diuji</td></tr>
+        <tr><td>11</td><td>Memilih “Batal” pada dialog konfirmasi.</td><td>Admin</td><td>Sistem menutup dialog tanpa menghapus user; daftar tetap menampilkan user tersebut.</td><td>Belum diuji</td></tr>
+        <tr><td>12</td><td>Mencoba menghapus akun Admin yang sedang digunakan.</td><td>Admin</td><td>Sistem menolak penghapusan akun sendiri dan menampilkan pesan kesalahan.</td><td>Belum diuji</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Catatan: daftar user ditampilkan per halaman (10 data per halaman); pencarian tersedia pada API daftar user.</p>
+    <div class="footer">Black Box Testing · SPK Seleksi Supplier</div>
+  </section>
+
+  <section class="test-page page-break">
+    <h1>Black Box Testing Sistem SPK Seleksi Supplier</h1>
+    <p class="table-title">Tabel 4.42 Hasil Black Box Testing Login</p>
+    <h2>Use Case UC-02 — Login</h2>
+    <table>
+      <thead><tr><th>No</th><th>Proses</th><th>Aktor</th><th>Hasil yang diharapkan</th><th>Hasil</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Mengakses halaman aplikasi tanpa sesi login.</td><td>Semua aktor</td><td>Sistem menampilkan formulir Login dengan kolom “Username atau email” dan “Kata sandi”.</td><td>Belum diuji</td></tr>
+        <tr><td>2</td><td>Memasukkan username dan kata sandi yang valid lalu menekan “Masuk”.</td><td>Semua aktor</td><td>Sistem mengautentikasi akun, menerbitkan sesi/token, dan menampilkan halaman serta menu sesuai role user.</td><td>Belum diuji</td></tr>
+        <tr><td>3</td><td>Memasukkan email terdaftar dan kata sandi yang valid lalu menekan “Masuk”.</td><td>Semua aktor</td><td>Sistem menerima email sebagai identitas login dan membuka halaman sesuai role akun.</td><td>Belum diuji</td></tr>
+        <tr><td>4</td><td>Memasukkan username/email terdaftar dengan kata sandi yang salah.</td><td>Semua aktor</td><td>Sistem menolak login, menampilkan pesan “Username atau kata sandi tidak valid.”, dan tetap berada di halaman Login.</td><td>Belum diuji</td></tr>
+        <tr><td>5</td><td>Memasukkan username/email yang tidak terdaftar dan kata sandi.</td><td>Semua aktor</td><td>Sistem menolak login dengan pesan kredensial tidak valid dan tidak membuka workspace.</td><td>Belum diuji</td></tr>
+        <tr><td>6</td><td>Membiarkan username/email atau kata sandi kosong lalu menekan “Masuk”.</td><td>Semua aktor</td><td>Validasi wajib browser mencegah formulir dikirim dan meminta kolom wajib diisi.</td><td>Belum diuji</td></tr>
+        <tr><td>7</td><td>Membuka aplikasi dengan token tersimpan yang tidak valid atau kedaluwarsa.</td><td>Semua aktor</td><td>Sistem menghapus token yang tidak valid dan meminta pengguna login kembali.</td><td>Belum diuji</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Catatan: aplikasi menerima login menggunakan username atau email. Sistem tidak menerapkan penguncian akun setelah sejumlah percobaan login; pengujian batas percobaan tidak dicantumkan.</p>
+    <div class="footer">Black Box Testing · SPK Seleksi Supplier</div>
+  </section>
+
+  <section class="test-page page-break">
+    <h1>Black Box Testing Sistem SPK Seleksi Supplier</h1>
+    <p class="table-title">Tabel 4.43 Hasil Black Box Testing Kelola Data Kriteria</p>
+    <h2>Use Case UC-03 — Kelola Data Kriteria</h2>
+    <table>
+      <thead><tr><th>No</th><th>Proses</th><th>Aktor</th><th>Hasil yang diharapkan</th><th>Hasil</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Membuka menu “Kelola Data Kriteria”.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan kriteria, arah benefit/cost, jenis jawaban, status bobot Fuzzy AHP, dan perbandingan kriteria.</td><td>Belum diuji</td></tr>
+        <tr><td>2</td><td>Mengakses halaman saat penilaian belum tersedia lalu memilih “Siapkan Seleksi Supplier”.</td><td>Manajer Pengadaan</td><td>Sistem membuat penilaian Seleksi Supplier dan memuat halaman kriteria untuk mulai dikelola.</td><td>Belum diuji</td></tr>
+        <tr><td>3</td><td>Menambah kriteria numerik dengan nama, satuan, arah, dan jenis jawaban valid.</td><td>Manajer Pengadaan</td><td>Sistem menyimpan kriteria, memperbarui daftar, dan menampilkan pesan berhasil.</td><td>Belum diuji</td></tr>
+        <tr><td>4</td><td>Menambah kriteria enum dengan minimal dua label unik dan skor positif.</td><td>Manajer Pengadaan</td><td>Sistem menyimpan daftar opsi beserta skor dan menampilkan jenis jawaban pilihan pada daftar kriteria.</td><td>Belum diuji</td></tr>
+        <tr><td>5</td><td>Mengirim kriteria dengan nama kosong, jenis/arah tidak valid, opsi enum kurang dari dua, label duplikat, atau skor opsi tidak positif.</td><td>Manajer Pengadaan</td><td>Sistem menolak penyimpanan, menampilkan pesan validasi, dan tidak menambah atau mengubah kriteria.</td><td>Belum diuji</td></tr>
+        <tr><td>6</td><td>Memilih “Edit”, mengubah data kriteria valid, lalu menyimpan perubahan.</td><td>Manajer Pengadaan</td><td>Sistem mengisi formulir dengan data lama, menyimpan perubahan valid, memperbarui daftar, dan menampilkan pesan berhasil.</td><td>Belum diuji</td></tr>
+        <tr><td>7</td><td>Mengubah tipe input yang sudah memiliki evaluasi alternatif atau menghapus opsi yang telah dipilih.</td><td>Manajer Pengadaan</td><td>Sistem menolak perubahan yang tidak diperbolehkan dan menampilkan pesan kesalahan; data terkait tidak diubah.</td><td>Belum diuji</td></tr>
+        <tr><td>8</td><td>Mengubah perbandingan satu pasangan kriteria menggunakan skala 1–9.</td><td>Manajer Pengadaan</td><td>Sistem menyimpan perbandingan secara otomatis, memperbarui matriks TFN, dan menampilkan pesan berhasil.</td><td>Belum diuji</td></tr>
+        <tr><td>9</td><td>Mencoba menghitung preview bobot ketika kriteria kurang dari dua.</td><td>Manajer Pengadaan</td><td>Tombol “Hitung bobot kriteria” dinonaktifkan dan tidak ada preview yang dibuat.</td><td>Belum diuji</td></tr>
+        <tr><td>10</td><td>Dengan minimal dua kriteria, menekan “Hitung bobot kriteria”.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan preview bobot Fuzzy AHP dan total bobot yang dinormalisasi.</td><td>Belum diuji</td></tr>
+        <tr><td>11</td><td>Menekan “Simpan bobot kriteria” setelah preview tersedia.</td><td>Manajer Pengadaan</td><td>Sistem menyimpan bobot dan menampilkan status bahwa bobot terbaru siap digunakan.</td><td>Belum diuji</td></tr>
+        <tr><td>12</td><td>Mengubah perbandingan setelah bobot disimpan.</td><td>Manajer Pengadaan</td><td>Sistem menandai bobot lama tidak terbaru dan meminta Manajer menghitung serta menyimpan ulang bobot.</td><td>Belum diuji</td></tr>
+        <tr><td>13</td><td>Menekan “Hapus” pada kriteria lalu memilih “OK”.</td><td>Manajer Pengadaan</td><td>Sistem menghapus kriteria, evaluasi alternatif terkait, dan perbandingan yang merujuk kepadanya; daftar diperbarui.</td><td>Belum diuji</td></tr>
+        <tr><td>14</td><td>Memilih “Batal” pada dialog hapus kriteria.</td><td>Manajer Pengadaan</td><td>Sistem menutup dialog tanpa menghapus kriteria maupun evaluasi terkait.</td><td>Belum diuji</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Kondisi bobot dihitung berdasarkan fingerprint kriteria; perubahan kriteria/perbandingan membuat bobot tersimpan tidak berlaku untuk perhitungan baru.</p>
+    <div class="footer">Black Box Testing · SPK Seleksi Supplier</div>
+  </section>
+
+  <section class="test-page page-break">
+    <h1>Black Box Testing Sistem SPK Seleksi Supplier</h1>
+    <p class="table-title">Tabel 4.44 Hasil Black Box Testing Kelola Data Alternatif</p>
+    <h2>Use Case UC-04 — Kelola Data Alternatif</h2>
+    <table>
+      <thead><tr><th>No</th><th>Proses</th><th>Aktor</th><th>Hasil yang diharapkan</th><th>Hasil</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Membuka menu “Kelola Data Alternatif”.</td><td>Staf Pengadaan</td><td>Sistem menampilkan daftar supplier, ID alternatif, deskripsi, nilai tiap kriteria, dan aksi yang tersedia.</td><td>Belum diuji</td></tr>
+        <tr><td>2</td><td>Menekan “Tambah” saat kriteria aktif tersedia, mengisi nama dan deskripsi opsional serta semua nilai numerik positif, lalu menyimpan.</td><td>Staf Pengadaan</td><td>Sistem menyimpan supplier dan evaluasi, membuat ID tampilan berurutan (A01, A02, ...), memperbarui daftar, dan menampilkan pesan berhasil.</td><td>Belum diuji</td></tr>
+        <tr><td>3</td><td>Mengisi evaluasi kriteria enum dengan memilih opsi jawaban yang tersedia.</td><td>Staf Pengadaan</td><td>Sistem menyimpan opsi terpilih beserta skor dan labelnya; nilai tampil pada kolom kriteria alternatif.</td><td>Belum diuji</td></tr>
+        <tr><td>4</td><td>Mengirim nama kosong, evaluasi yang tidak diisi/tidak positif, opsi yang tidak tersedia, atau jumlah evaluasi yang tidak sama dengan kriteria aktif.</td><td>Staf Pengadaan</td><td>Sistem menolak penyimpanan, menampilkan pesan kesalahan, dan tidak menambah alternatif.</td><td>Belum diuji</td></tr>
+        <tr><td>5</td><td>Menekan “Batal” atau menutup formulir tambah alternatif tanpa menyimpan.</td><td>Staf Pengadaan</td><td>Sistem menutup formulir tanpa menyimpan supplier atau evaluasinya.</td><td>Belum diuji</td></tr>
+        <tr><td>6</td><td>Menekan “Edit” pada supplier.</td><td>Staf Pengadaan</td><td>Sistem menampilkan formulir dengan nama, deskripsi, serta evaluasi supplier terpilih.</td><td>Belum diuji</td></tr>
+        <tr><td>7</td><td>Mengubah profil supplier dan seluruh nilai evaluasi dengan data valid lalu menyimpan.</td><td>Staf Pengadaan</td><td>Sistem memperbarui supplier dan evaluasi, memperbarui daftar, dan menampilkan pesan berhasil.</td><td>Belum diuji</td></tr>
+        <tr><td>8</td><td>Mengubah supplier dengan evaluasi tidak valid atau tidak lengkap.</td><td>Staf Pengadaan</td><td>Sistem menolak perubahan, menampilkan pesan kesalahan, dan mempertahankan data yang tersimpan sebelumnya.</td><td>Belum diuji</td></tr>
+        <tr><td>9</td><td>Menekan “Hapus” pada supplier.</td><td>Staf Pengadaan</td><td>Sistem menampilkan dialog konfirmasi penghapusan supplier.</td><td>Belum diuji</td></tr>
+        <tr><td>10</td><td>Memilih “OK” pada dialog hapus supplier.</td><td>Staf Pengadaan</td><td>Sistem menghapus supplier beserta evaluasi tertanam, memuat ulang daftar, dan menampilkan pesan berhasil.</td><td>Belum diuji</td></tr>
+        <tr><td>11</td><td>Memilih “Batal” pada dialog hapus supplier.</td><td>Staf Pengadaan</td><td>Sistem menutup dialog dan tidak menghapus supplier.</td><td>Belum diuji</td></tr>
+        <tr><td>12</td><td>Membuka form tambah saat penilaian belum memiliki kriteria dan mencoba menyimpan data.</td><td>Staf Pengadaan</td><td>Sistem menampilkan informasi bahwa kriteria perlu ditambahkan Manajer dan menolak penyimpanan karena evaluasi untuk semua kriteria wajib tersedia.</td><td>Belum diuji</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Daftar alternatif menampilkan 10 data per halaman. Form mengharuskan evaluasi untuk setiap kriteria aktif sebelum data dapat disimpan.</p>
+    <div class="footer">Black Box Testing · SPK Seleksi Supplier</div>
+  </section>
+
+  <section class="test-page page-break">
+    <h1>Black Box Testing Sistem SPK Seleksi Supplier</h1>
+    <p class="table-title">Tabel 4.45 Hasil Black Box Testing Perhitungan SPK</p>
+    <h2>Use Case UC-05 — Perhitungan SPK</h2>
+    <table>
+      <thead><tr><th>No</th><th>Proses</th><th>Aktor</th><th>Hasil yang diharapkan</th><th>Hasil</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Membuka menu “Perhitungan SPK”.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan status bobot, prasyarat perhitungan, dan tombol “Hitung peringkat”.</td><td>Belum diuji</td></tr>
+        <tr><td>2</td><td>Membuka Perhitungan SPK ketika penilaian belum tersedia.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan informasi “Penilaian belum tersedia” dan tombol “Buka Kelola Data Kriteria”.</td><td>Belum diuji</td></tr>
+        <tr><td>3</td><td>Membuka halaman saat bobot belum tersimpan atau sudah tidak sesuai dengan kriteria.</td><td>Manajer Pengadaan</td><td>Sistem menandai bobot belum terbaru, menonaktifkan “Hitung peringkat”, dan menampilkan arahan untuk menghitung serta menyimpan bobot terbaru.</td><td>Belum diuji</td></tr>
+        <tr><td>4</td><td>Dengan bobot terbaru, minimal dua kriteria dan dua supplier serta evaluasi lengkap, menekan “Hitung peringkat”.</td><td>Manajer Pengadaan</td><td>Sistem menghitung ranking TOPSIS, menyimpan snapshot hasil perhitungan/laporan, menampilkan pesan berhasil, dan membuka detail hasil pada Laporan Hasil SPK.</td><td>Belum diuji</td></tr>
+        <tr><td>5</td><td>Menghitung saat bobot belum dihitung atau fingerprint bobot berbeda dari kriteria terkini.</td><td>Manajer Pengadaan</td><td>Sistem menolak permintaan perhitungan dan menampilkan pesan agar bobot terbaru dihitung serta disimpan terlebih dahulu; rekaman baru tidak dibuat.</td><td>Belum diuji</td></tr>
+        <tr><td>6</td><td>Menghitung dengan kurang dari dua kriteria atau kurang dari dua supplier.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan pesan validasi jumlah data dan tidak menyimpan rekaman perhitungan baru.</td><td>Belum diuji</td></tr>
+        <tr><td>7</td><td>Menghitung ketika nilai evaluasi supplier belum lengkap atau tidak valid.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan pesan yang menunjukkan nilai/kriteria dan supplier bermasalah; rekaman perhitungan baru tidak tersimpan.</td><td>Belum diuji</td></tr>
+        <tr><td>8</td><td>Menjalankan perhitungan kembali dengan data valid.</td><td>Manajer Pengadaan</td><td>Sistem menyimpan rekaman terpisah untuk eksekusi baru dan membuka hasil perhitungan tersebut.</td><td>Belum diuji</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Hasil dihitung menggunakan bobot Fuzzy AHP tersimpan dan TOPSIS. Daftar riwayat laporan menjadi tempat melihat snapshot hasil.</p>
+    <div class="footer">Black Box Testing · SPK Seleksi Supplier</div>
+  </section>
+
+  <section class="test-page page-break">
+    <h1>Black Box Testing Sistem SPK Seleksi Supplier</h1>
+    <p class="table-title">Tabel 4.46 Hasil Black Box Testing Laporan Hasil SPK</p>
+    <h2>Use Case UC-06 — Laporan Hasil SPK</h2>
+    <table>
+      <thead><tr><th>No</th><th>Proses</th><th>Aktor</th><th>Hasil yang diharapkan</th><th>Hasil</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Membuka menu “Laporan Hasil SPK” saat penilaian tersedia dan ada riwayat.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan riwayat dengan waktu WIB, jumlah alternatif, jumlah kriteria, rekomendasi teratas, dan aksi yang tersedia.</td><td>Belum diuji</td></tr>
+        <tr><td>2</td><td>Membuka menu laporan saat penilaian belum tersedia.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan informasi “Belum ada penilaian” dan bahwa laporan tersedia setelah perhitungan dijalankan.</td><td>Belum diuji</td></tr>
+        <tr><td>3</td><td>Membuka menu laporan saat belum ada riwayat perhitungan.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan “Belum ada riwayat perhitungan” dan tombol “Buka Perhitungan SPK”.</td><td>Belum diuji</td></tr>
+        <tr><td>4</td><td>Menekan “Lihat hasil perhitungan” pada salah satu rekaman.</td><td>Manajer Pengadaan</td><td>Sistem memuat snapshot terpilih dan menampilkan bobot Fuzzy AHP, nilai alternatif per kriteria bila tersedia, serta ranking TOPSIS.</td><td>Belum diuji</td></tr>
+        <tr><td>5</td><td>Membuka rekaman lama yang tidak memiliki snapshot nilai per kriteria.</td><td>Manajer Pengadaan</td><td>Sistem tetap menampilkan ranking yang tersedia dan informasi bahwa rincian nilai per kriteria tidak tersedia untuk perhitungan lama.</td><td>Belum diuji</td></tr>
+        <tr><td>6</td><td>Membuka ID laporan yang tidak ditemukan atau gagal dimuat.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan pesan kesalahan dan menyediakan tombol kembali ke riwayat.</td><td>Belum diuji</td></tr>
+        <tr><td>7</td><td>Menekan “Unduh PDF” pada detail hasil.</td><td>Manajer Pengadaan</td><td>Sistem membuka dialog cetak browser sehingga pengguna dapat mencetak atau menyimpan tampilan laporan sebagai PDF.</td><td>Belum diuji</td></tr>
+        <tr><td>8</td><td>Menekan “Ekspor Excel (CSV)” pada detail hasil.</td><td>Manajer Pengadaan</td><td>Sistem mengunduh file CSV berisi ringkasan, bobot, matriks nilai alternatif, dan hasil ranking yang dapat dibuka di Excel.</td><td>Belum diuji</td></tr>
+        <tr><td>9</td><td>Menekan “Hapus” pada rekaman laporan.</td><td>Manajer Pengadaan</td><td>Sistem menampilkan dialog konfirmasi penghapusan rekaman.</td><td>Belum diuji</td></tr>
+        <tr><td>10</td><td>Memilih “Ya, hapus” pada dialog konfirmasi.</td><td>Manajer Pengadaan</td><td>Sistem menghapus snapshot laporan dan rekaman perhitungan pasangannya, memuat ulang riwayat, dan menampilkan pesan berhasil. Rekaman lain tetap tersedia.</td><td>Belum diuji</td></tr>
+        <tr><td>11</td><td>Memilih “Batal” pada dialog konfirmasi penghapusan.</td><td>Manajer Pengadaan</td><td>Sistem menutup dialog tanpa menghapus laporan atau perhitungan; riwayat tidak berubah.</td><td>Belum diuji</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Unduh PDF menggunakan dialog cetak browser; file CSV dibuat oleh browser. Pengujian ini tidak menganggap dialog cetak sebagai unduhan PDF otomatis.</p>
+    <div class="footer">Black Box Testing · SPK Seleksi Supplier</div>
+  </section>
+</body>
+</html>

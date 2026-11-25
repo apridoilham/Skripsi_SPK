@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup SPK Supplier — Tampilan Sesuai Aplikasi</title>
+  <style>
+    :root {
+      font-family: Arial, Helvetica, sans-serif;
+      color: #202a35;
+      background: #f5f6f8;
+      font-size: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { min-width: 320px; margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { color: inherit; font: inherit; }
+    button { background: #fff; }
+
+    .jump-nav {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      display: flex;
+      width: 100%;
+      height: 44px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-bottom: 1px solid #202a35;
+      background: #fff;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .jump-nav strong { margin-right: 4px; }
+    .dummy-tag { padding: 4px 6px; border: 1px solid #202a35; font-size: 10px; font-weight: 700; }
+    .jump-nav a { padding: 5px 7px; border: 1px solid #202a35; font-size: 12px; }
+    .jump-nav a.active { border-width: 2px; font-weight: 700; }
+    body { overflow: hidden; padding-top: 44px; }
+    .screen { display: none; width: 100%; height: calc(100vh - 44px); min-height: 0; overflow: hidden; }
+    .screen.active { display: block; }
+    .screen-label { display: none; }
+
+    .login-screen { display: grid; width: 100%; height: 100%; min-height: 0; place-items: center; padding: 16px; }
+    .login-card { width: min(390px, 100%); padding: 22px; border: 1px solid #202a35; background: #fff; }
+    .login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 19px; font-weight: 700; }
+    .brand-mark { width: 32px; height: 32px; flex: 0 0 auto; border: 2px solid #202a35; }
+    .login-card h1 { margin: 0; font-size: 23px; }
+    .login-card > p { margin: 8px 0 16px; }
+    .login-form { display: grid; gap: 12px; }
+    .login-form label, .field-label { display: grid; gap: 7px; font-size: 13px; font-weight: 600; }
+    .login-form input { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #59616a; background: #fff; }
+    .password-field { display: flex; }
+    .password-field input { min-width: 0; flex: 1; }
+    .password-toggle { width: 44px; border: 1px solid #59616a; border-left: 0; }
+    .button { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 11px; border: 1px solid #202a35; background: #fff; font-size: 12px; white-space: nowrap; }
+    .button.primary { border-width: 2px; font-weight: 700; }
+    .button.small { min-height: 34px; padding: 0 10px; font-size: 12px; }
+    .login-submit { width: 100%; margin-top: 4px; }
+
+    .app-screen { background: #f5f6f8; }
+    .app-header { position: relative; z-index: 10; display: flex; height: 58px; min-height: 58px; align-items: center; gap: 12px; padding: 6px 18px; border-bottom: 1px solid #c8cdd3; background: #fff; }
+    .app-brand { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; white-space: nowrap; }
+    .app-brand .brand-mark { width: 28px; height: 28px; }
+    .app-nav { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 4px; overflow-x: auto; }
+    .app-nav a { min-height: 36px; display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; padding: 0 9px; font-size: 12px; white-space: nowrap; }
+    .app-nav a.active { border: 1px solid #202a35; font-weight: 700; }
+    .nav-icon { width: 17px; height: 17px; flex: 0 0 auto; border: 1px solid #202a35; }
+    .account { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; margin-left: auto; }
+    .account-copy { display: grid; gap: 4px; text-align: right; }
+    .account-copy .line:first-child { width: 98px; }
+    .account-copy .line:last-child { width: 114px; }
+    .logout { min-height: 32px; padding: 0 9px; border: 1px solid #202a35; background: #fff; font-size: 12px; }
+    .content { width: 100%; height: calc(100% - 58px); max-width: 1800px; margin: 0 auto; padding: 13px clamp(14px, 2vw, 28px); overflow: hidden; }
+    .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+    .page-heading h1 { margin: 0; font-size: 20px; }
+    .page-heading p { margin: 5px 0 0; font-size: 12px; }
+    .panel { margin-bottom: 10px; padding: 12px; border: 1px solid #c8cdd3; background: #fff; }
+    .table-panel { padding: 0; }
+    .toolbar, .panel-heading { display: flex; min-height: 46px; align-items: center; justify-content: space-between; gap: 12px; }
+    .toolbar { padding: 9px 12px; border-bottom: 1px solid #c8cdd3; }
+    .toolbar h2, .panel-heading h2 { margin: 0; font-size: 16px; }
+    .toolbar > span, .panel-heading > span { color: #555; font-size: 13px; }
+    .placeholder { display: block; width: 100px; height: 11px; border: 1px solid #202a35; }
+    .placeholder.short { width: 55px; }
+    .placeholder.medium { width: 150px; }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { height: 34px; padding: 8px 10px; border-bottom: 1px solid #c8cdd3; font-size: 12px; }
+    th { background: #e9eaec; color: #343a40; font-size: 12px; }
+    .pagination { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; border-top: 1px solid #c8cdd3; font-size: 11px; }
+    .pagination-right { display: flex; align-items: center; gap: 8px; }
+    .pagination-button { min-height: 34px; padding: 0 9px; border: 1px solid #c8cdd3; background: #fff; font-size: 12px; }
+    .empty-state { min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+    .empty-icon { width: 42px; height: 42px; border: 2px solid #202a35; }
+    .empty-state strong { font-size: 15px; }
+    .empty-state p { max-width: 460px; margin: 0; line-height: 1.5; }
+
+    .method-strip { margin-bottom: 14px; padding: 14px 16px; border: 1px solid #c8cdd3; background: #fff; }
+    .method-strip strong { font-size: 15px; }
+    .method-strip p { margin: 6px 0 0; }
+    .criterion-card { min-height: 55px; display: flex; align-items: center; gap: 8px; border-top: 1px solid #c8cdd3; }
+    .criterion-copy { flex: 1; }
+    .criterion-copy .placeholder + .placeholder { margin-top: 5px; }
+    .criterion-copy strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .criterion-copy small { display: block; font-size: 12px; }
+    .actions { display: flex; align-items: center; gap: 8px; }
+    .row-action { min-height: 34px; display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; border: 1px solid #202a35; background: #fff; font-size: 12px; }
+    .weight-management { margin-top: 14px; }
+    .weight-management .panel-heading { min-height: 46px; align-items: center; }
+    .weight-heading-copy h2 { margin: 0; font-size: 16px; }
+    .weight-heading-copy p { margin: 5px 0 0; font-size: 12px; }
+    .weight-status { display: flex; align-items: center; gap: 8px; margin: 10px 0; padding: 10px 12px; border: 1px solid #59616a; font-size: 12px; }
+    .status-icon { width: 16px; height: 16px; flex: 0 0 auto; border: 1px solid #202a35; border-radius: 50%; }
+    .weight-table { margin-top: 10px; }
+    .weight-status.saved { border-style: double; }
+    .weight-row { min-height: 39px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #c8cdd3; }
+    .weight-value { min-width: 80px; text-align: right; font-variant-numeric: tabular-nums; }
+    .calculated-weights { margin-top: 10px; }
+    .weight-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .weight-chip { padding: 5px 8px; border: 1px solid #202a35; font-size: 11px; white-space: nowrap; }
+    .weight-table th, .weight-table td { height: 36px; padding: 8px 10px; }
+    .weight-table td:last-child, .weight-table th:last-child { text-align: right; }
+    .scale-option.selected { outline: 2px solid #202a35; outline-offset: -3px; font-weight: 700; }
+    .matrix td.diagonal { font-weight: 700; }
+    .matrix td.selected-cell { outline: 1px solid #202a35; outline-offset: -3px; }
+    .pairwise-description { margin: 5px 0 12px; }
+    .pairwise-workspace { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(330px, .9fr); align-items: start; gap: 16px; }
+    .pairwise-compact { min-width: 0; padding: 8px; border: 1px solid #c8cdd3; background: #fff; }
+    .pairwise-compact-row { min-height: 37px; display: grid; grid-template-columns: 25px minmax(90px, 1fr) 20px minmax(100px, 1fr) minmax(112px, auto); align-items: center; gap: 7px; border-bottom: 1px solid #c8cdd3; font-size: 11px; }
+    .pairwise-compact-row strong { font-weight: 600; }
+    .selected-scale { padding: 5px; border: 1px solid #202a35; text-align: center; white-space: nowrap; }
+    .pairwise-compact .scale-ends { font-size: 9px; }
+    .pairwise-item { margin-bottom: 10px; padding: 12px; border: 1px solid #c8cdd3; }
+    .pairwise-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+    .question-number { width: 24px; height: 24px; display: grid; flex: 0 0 auto; place-items: center; border: 1px solid #202a35; border-radius: 50%; }
+    .direction-options { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .direction-option { min-height: 44px; display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; gap: 4px 7px; padding: 6px 8px; border: 1px solid #c8cdd3; }
+    .direction-option input { grid-row: span 2; }
+    .direction-option small { font-size: 11px; }
+    .scale-label { display: block; margin: 10px 0 6px; font-size: 12px; font-weight: 700; }
+    .scale-options { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+    .scale-option { min-height: 46px; display: grid; place-items: center; gap: 2px; border: 1px solid #c8cdd3; font-size: 12px; }
+    .scale-option small { font-size: 9px; }
+    .scale-ends { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10px; }
+    .matrix-preview { min-width: 0; padding: 12px; border: 1px solid #c8cdd3; background: #fff; }
+    .matrix-preview .panel-heading h3 { margin: 0; font-size: 15px; }
+    .matrix-description { margin: 0 0 10px; font-size: 11px; }
+    .matrix-scroll { overflow-x: auto; border: 1px solid #c8cdd3; }
+    .matrix { width: max-content; min-width: 100%; text-align: center; }
+    .matrix th, .matrix td { min-width: 32px; height: 31px; padding: 5px 4px; border: 1px solid #c8cdd3; font-size: 11px; }
+    .matrix th:first-child { min-width: 90px; text-align: left; }
+    .matrix-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 9px; font-size: 10px; }
+    .legend-box { width: 10px; height: 10px; display: inline-block; border: 1px solid #202a35; vertical-align: middle; }
+    .tfn-reference { margin-top: 14px; }
+    .tfn-reference summary { cursor: default; font-size: 13px; font-weight: 700; }
+
+    .calculation-warning { margin-bottom: 14px; }
+    .calculation-flow ol { margin: 8px 0 0; padding-left: 22px; line-height: 1.8; }
+    .calculation-existing { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #c8cdd3; }
+    .history-table th, .history-table td { min-width: 125px; }
+    .history-table .report-model-kind { font-size: 11px; }
+    .history-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .report-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .report-score { text-align: right; font-variant-numeric: tabular-nums; }
+    .report-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .report-detail-head h1 { margin: 0; font-size: 23px; }
+    .report-context { display: grid; gap: 6px; border-left: 4px solid #202a35; }
+    .report-context small, .report-summary small { font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+    .report-context strong { font-size: 18px; }
+    .report-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .report-summary > div { display: grid; gap: 7px; }
+    .report-section { margin-top: 14px; padding: 0; overflow: hidden; }
+    .report-section .panel-heading { padding: 10px 16px; border-bottom: 1px solid #c8cdd3; }
+
+    @media (max-width: 900px) {
+      .app-header { flex-wrap: wrap; gap: 7px; padding: 8px 14px; }
+      .app-nav { order: 3; flex-basis: 100%; }
+      .account { margin-left: auto; }
+      .content { height: calc(100% - 94px); padding: 10px 14px; }
+      .pairwise-workspace { grid-template-columns: 1fr; }
+      .report-summary { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .jump-nav { gap: 4px; padding: 4px 6px; }
+      .jump-nav strong { display: none; }
+      .jump-nav a { padding: 5px; font-size: 10px; }
+      .app-header { height: 92px; min-height: 92px; }
+      .app-brand { display: none; }
+      .account-copy { display: none; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .pagination { align-items: flex-start; flex-direction: column; }
+      .direction-options { grid-template-columns: 1fr; }
+      .content { height: calc(100% - 92px); }
+      .pairwise-workspace { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+      .pairwise-compact-row { grid-template-columns: 22px minmax(70px, 1fr) 16px minmax(70px, 1fr) auto; gap: 4px; font-size: 9px; }
+      .selected-scale { min-width: 72px; font-size: 8px; }
+      .scale-ends { font-size: 8px; }
+      .report-summary { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+      .report-summary > div { padding: 6px; border: 1px solid #c8cdd3; font-size: 9px; }
+    }
+    @media (max-height: 780px) {
+      .content { padding-top: 8px; padding-bottom: 8px; }
+      .page-heading { margin-bottom: 7px; }
+      .page-heading h1 { font-size: 18px; }
+      .panel { margin-bottom: 7px; padding: 9px; }
+      .method-strip { margin-bottom: 7px; padding: 8px 11px; }
+      .criterion-card { min-height: 39px; }
+      .panel-heading { min-height: 34px; }
+      .weight-management .panel-heading { min-height: 38px; }
+      .weight-status { margin: 6px 0; padding: 7px 9px; }
+      .weight-table th, .weight-table td { height: 27px; padding: 5px 8px; }
+      .pairwise-description { margin: 2px 0 6px; font-size: 11px; }
+      .pairwise-compact-row { min-height: 31px; }
+      .matrix-preview { padding: 7px; }
+      .matrix-preview .panel-heading { min-height: 28px; }
+      .matrix-description { margin-bottom: 5px; }
+      .matrix th, .matrix td { height: 25px; padding: 3px; }
+      .calculation-flow ol { margin-top: 3px; line-height: 1.55; font-size: 12px; }
+      .empty-state { min-height: 125px; gap: 6px; }
+      #kriteria .criteria-list-panel { padding: 7px 10px; }
+      #kriteria .criteria-list-panel .panel-heading { min-height: 25px; }
+      #kriteria .criteria-list-panel .criterion-card { min-height: 30px; }
+      #kriteria .criteria-list-panel .criterion-copy strong { margin: 0; font-size: 11px; }
+      #kriteria .criteria-list-panel .criterion-copy small { font-size: 9px; }
+      #kriteria .criteria-list-panel .row-action { min-height: 24px; padding: 0 6px; font-size: 9px; }
+      #kriteria .weight-management { padding: 7px 10px; }
+      #kriteria .weight-management .panel-heading { min-height: 28px; }
+      #kriteria .weight-management .weight-heading-copy h2 { font-size: 13px; }
+      #kriteria .weight-management .weight-heading-copy p { margin-top: 2px; font-size: 9px; }
+      #kriteria .weight-management .weight-status { min-height: 27px; margin: 4px 0; padding: 4px 7px; font-size: 9px; }
+      #kriteria .pairwise-panel { padding: 7px 10px; }
+      #kriteria .pairwise-panel .panel-heading { min-height: 26px; }
+      #kriteria .pairwise-panel .pairwise-workspace { gap: 8px; }
+      #kriteria .pairwise-panel .pairwise-compact { padding: 4px; }
+      #kriteria .pairwise-panel .pairwise-compact-row { min-height: 24px; font-size: 9px; }
+      #kriteria .pairwise-panel .question-number { width: 19px; height: 19px; font-size: 9px; }
+      #kriteria .pairwise-panel .selected-scale { padding: 3px; font-size: 8px; }
+      #kriteria .pairwise-panel .matrix-preview { padding: 5px; }
+      #kriteria .pairwise-panel .matrix-preview .panel-heading { min-height: 22px; }
+      #kriteria .pairwise-panel .matrix-preview .panel-heading h3 { font-size: 11px; }
+      #kriteria .pairwise-panel .matrix-description { margin-bottom: 3px; font-size: 8px; }
+      #kriteria .pairwise-panel .matrix th,
+      #kriteria .pairwise-panel .matrix td { min-width: 22px; height: 17px; padding: 1px; font-size: 8px; }
+      #kriteria .pairwise-panel .matrix th:first-child { min-width: 64px; }
+      #kriteria .pairwise-panel .matrix-legend { margin-top: 4px; font-size: 8px; }
+      #kriteria .pairwise-panel .tfn-reference { display: none; }
+    }
+    @media (max-height: 700px) {
+      #kriteria .content { padding-top: 4px; padding-bottom: 4px; }
+      #kriteria .page-heading { margin-bottom: 4px; }
+      #kriteria .method-strip { padding: 5px 9px; }
+      #kriteria .method-strip p { margin-top: 3px; }
+      #kriteria .criteria-list-panel,
+      #kriteria .weight-management,
+      #kriteria .pairwise-panel { margin-bottom: 4px; }
+      #kriteria .weight-management { margin-top: 8px; }
+      #kriteria .pairwise-panel { padding-top: 4px; padding-bottom: 4px; }
+      #kriteria .pairwise-panel .pairwise-workspace { gap: 4px; }
+      #kriteria .pairwise-panel .pairwise-compact-row { min-height: 20px; }
+      #kriteria .pairwise-panel .matrix th,
+      #kriteria .pairwise-panel .matrix td { height: 15px; }
+    }
+    @media print {
+      .jump-nav { display: none; }
+      body { padding-top: 0; overflow: visible; }
+      .screen { display: block !important; height: 100vh; break-after: page; }
+      .app-header { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="jump-nav" aria-label="Pindah mockup halaman">
+    <strong>Mockup SPK Supplier</strong><span class="dummy-tag">DATA DUMMY</span>
+    <a href="#login">Login</a>
+    <a href="#kriteria">Kelola Kriteria</a>
+    <a href="#perhitungan">Perhitungan SPK</a>
+    <a href="#laporan">Laporan Hasil SPK</a>
+    <a href="#alternatif">Kelola Data Alternatif</a>
+    <a href="#user">Kelola User</a>
+  </nav>
+
+  <section class="screen active" id="login">
+    <div class="screen-label">01 · Login</div>
+    <main class="login-screen">
+      <section class="login-card">
+        <div class="login-brand"><span class="brand-mark"></span><span>Rantai · SPK</span></div>
+        <h1>Login</h1>
+        <p>Masukkan username atau email dan kata sandi akun Anda.</p>
+        <form class="login-form">
+          <label>Username atau email<input aria-label="Username atau email kosong"></label>
+          <label>Kata sandi<span class="password-field"><input type="password" aria-label="Kata sandi kosong"><button class="password-toggle" type="button" aria-label="Tampilkan kata sandi">□</button></span></label>
+          <button class="button primary login-submit" type="button"><span class="nav-icon"></span> Masuk</button>
+        </form>
+      </section>
+    </main>
+  </section>
+
+  <section class="screen app-screen" id="kriteria">
+    <div class="screen-label">02 · Kelola Kriteria</div>
+    <header class="app-header">
+      <div class="app-brand"><span class="brand-mark"></span><strong>Rantai · SPK</strong></div>
+      <nav class="app-nav" aria-label="Navigasi Manajer SPK">
+        <a class="active" href="#kriteria"><span class="nav-icon"></span>Kelola Kriteria</a>
+        <a href="#perhitungan"><span class="nav-icon"></span>Perhitungan SPK</a>
+        <a href="#laporan"><span class="nav-icon"></span>Laporan Hasil SPK</a>
+      </nav>
+      <div class="account"><span class="account-copy"><strong>Rina Puspita</strong><span>Manajer Pengadaan</span></span><button class="logout">□ &nbsp; Keluar</button></div>
+    </header>
+    <main class="content">
+      <div class="page-heading"><div><h1>Seleksi Supplier</h1><p>Atur kriteria untuk menilai supplier.</p></div><button class="button">＋ Tambah kriteria</button></div>
+      <section class="method-strip"><strong>Alur singkat</strong><p>Tambahkan kriteria → isi perbandingan → hitung dan simpan bobot. Setelah itu Staf dapat memasukkan supplier untuk dinilai.</p></section>
+      <section class="panel criteria-list-panel">
+        <div class="panel-heading"><h2>Daftar kriteria (3)</h2></div>
+        <div class="criterion-card"><span class="criterion-copy"><strong>Harga penawaran</strong><small>Rupiah · Cost</small></span><span class="actions"><button class="row-action">□ &nbsp; Edit</button><button class="row-action">□ &nbsp; Hapus</button></span></div>
+        <div class="criterion-card"><span class="criterion-copy"><strong>Kualitas produk</strong><small>Pilihan jawaban · 3 opsi · Benefit</small></span><span class="actions"><button class="row-action">□ &nbsp; Edit</button><button class="row-action">□ &nbsp; Hapus</button></span></div>
+        <div class="criterion-card"><span class="criterion-copy"><strong>Ketepatan pengiriman</strong><small>Hari · Cost</small></span><span class="actions"><button class="row-action">□ &nbsp; Edit</button><button class="row-action">□ &nbsp; Hapus</button></span></div>
+      </section>
+      <section class="panel weight-management">
+        <div class="panel-heading"><span class="weight-heading-copy"><h2>Bobot Fuzzy AHP</h2><p>Hitung dan simpan bobot agar dapat digunakan untuk perangkingan alternatif.</p></span><span class="actions"><button class="button">□ &nbsp; Hitung bobot kriteria</button></span></div>
+        <div class="weight-status saved"><span class="status-icon"></span><span>Bobot sudah tersimpan dan siap digunakan untuk perhitungan alternatif.</span></div>
+        <div class="weight-chips"><span class="weight-chip">Harga penawaran · 28,50%</span><span class="weight-chip">Kualitas produk · 46,20%</span><span class="weight-chip">Ketepatan pengiriman · 25,30%</span></div>
+      </section>
+      <section class="panel pairwise-panel">
+        <div class="panel-heading"><h2>Perbandingan kriteria</h2><span>3 soal · Skala 1–9</span></div>
+        <p class="pairwise-description">Pilih kriteria yang lebih penting dan tingkat kepentingannya. Matriks TFN di kanan akan mengikuti pilihan Anda, termasuk nilai kebalikannya.</p>
+        <div class="pairwise-workspace">
+          <div class="pairwise-compact">
+            <div class="pairwise-compact-row"><span class="question-number">1</span><strong>Harga penawaran</strong><span>vs.</span><strong>Kualitas produk</strong><span class="selected-scale">Skala 3 · (2, 3, 4)</span></div>
+            <div class="pairwise-compact-row"><span class="question-number">2</span><strong>Harga penawaran</strong><span>vs.</span><strong>Ketepatan pengiriman</strong><span class="selected-scale">Skala 2 · (1, 2, 3)</span></div>
+            <div class="pairwise-compact-row"><span class="question-number">3</span><strong>Kualitas produk</strong><span>vs.</span><strong>Ketepatan pengiriman</strong><span class="selected-scale">Skala 3 · (2, 3, 4)</span></div>
+            <div class="scale-ends"><span>Sama penting</span><span>Skala kepentingan 1–9</span><span>Mutlak lebih penting</span></div>
+          </div>
+          <aside class="matrix-preview">
+            <div class="panel-heading"><h3>Preview matriks TFN</h3><span>Berubah otomatis</span></div>
+            <p class="matrix-description">Diagonal bernilai 1. Nilai di sisi berlawanan adalah TFN kebalikan.</p>
+            <div class="matrix-scroll"><table class="matrix"><thead><tr><th rowspan="2">Kriteria</th><th colspan="3">Harga</th><th colspan="3">Kualitas</th><th colspan="3">Ketepatan</th></tr><tr><th>L</th><th>M</th><th>U</th><th>L</th><th>M</th><th>U</th><th>L</th><th>M</th><th>U</th></tr></thead><tbody><tr><th>Harga</th><td class="diagonal">1</td><td class="diagonal">1</td><td class="diagonal">1</td><td>1/4</td><td>1/3</td><td>1/2</td><td>1</td><td>2</td><td>3</td></tr><tr><th>Kualitas</th><td class="selected-cell">2</td><td class="selected-cell">3</td><td class="selected-cell">4</td><td class="diagonal">1</td><td class="diagonal">1</td><td class="diagonal">1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>Ketepatan</th><td>1/3</td><td>1/2</td><td>1</td><td>1/4</td><td>1/3</td><td>1/2</td><td class="diagonal">1</td><td class="diagonal">1</td><td class="diagonal">1</td></tr></tbody></table></div>
+            <div class="matrix-legend"><span><i class="legend-box"></i> TFN pilihan</span><span><i class="legend-box"></i> TFN kebalikan</span></div>
+          </aside>
+        </div>
+        <details class="tfn-reference"><summary>Lihat tabel acuan skala TFN</summary></details>
+      </section>
+    </main>
+  </section>
+
+  <section class="screen app-screen" id="perhitungan">
+    <div class="screen-label">03 · Perhitungan SPK</div>
+    <header class="app-header">
+      <div class="app-brand"><span class="brand-mark"></span><strong>Rantai · SPK</strong></div>
+      <nav class="app-nav" aria-label="Navigasi Manajer SPK">
+        <a href="#kriteria"><span class="nav-icon"></span>Kelola Kriteria</a>
+        <a class="active" href="#perhitungan"><span class="nav-icon"></span>Perhitungan SPK</a>
+        <a href="#laporan"><span class="nav-icon"></span>Laporan Hasil SPK</a>
+      </nav>
+      <div class="account"><span class="account-copy"><strong>Rina Puspita</strong><span>Manajer Pengadaan</span></span><button class="logout">□ &nbsp; Keluar</button></div>
+    </header>
+    <main class="content">
+      <div class="page-heading"><div><h1>Perhitungan SPK</h1><p>Hitung peringkat supplier pada penilaian Seleksi Supplier menggunakan bobot Fuzzy AHP tersimpan dan metode TOPSIS.</p></div><button class="button primary">□ &nbsp; Hitung peringkat</button></div>
+      <div class="weight-status saved"><span class="status-icon"></span><span>Bobot kriteria tersedia dan siap digunakan untuk perhitungan.</span></div>
+      <section class="panel calculation-flow">
+        <div class="panel-heading"><h2>Prasyarat perhitungan</h2></div>
+        <ol>
+          <li>Manajer menetapkan minimal dua kriteria dan menyimpan bobot Fuzzy AHP untuk Seleksi Supplier.</li>
+          <li>Staf mengelola minimal dua supplier dan mengisi nilai untuk setiap kriteria.</li>
+          <li>Jalankan TOPSIS. Jika data lengkap, aplikasi membuka Laporan Hasil SPK.</li>
+        </ol>
+        <div class="calculation-existing"><span>Perhitungan terbaru tersedia: 17 Okt 2026, 19.05 WIB</span><button class="button">□ &nbsp; Lihat hasil perhitungan</button></div>
+      </section>
+    </main>
+  </section>
+
+  <section class="screen app-screen" id="laporan">
+    <div class="screen-label">04 · Laporan Hasil SPK</div>
+    <header class="app-header">
+      <div class="app-brand"><span class="brand-mark"></span><strong>Rantai · SPK</strong></div>
+      <nav class="app-nav" aria-label="Navigasi Manajer SPK">
+        <a href="#kriteria"><span class="nav-icon"></span>Kelola Kriteria</a>
+        <a href="#perhitungan"><span class="nav-icon"></span>Perhitungan SPK</a>
+        <a class="active" href="#laporan"><span class="nav-icon"></span>Laporan Hasil SPK</a>
+      </nav>
+      <div class="account"><span class="account-copy"><strong>Rina Puspita</strong><span>Manajer Pengadaan</span></span><button class="logout">□ &nbsp; Keluar</button></div>
+    </header>
+    <main class="content">
+      <div class="page-heading"><div><h1>Laporan Hasil SPK</h1><p>Riwayat perhitungan untuk penilaian Seleksi Supplier (Supplier).</p></div></div>
+      <section class="panel table-panel">
+        <div class="toolbar"><h2>Riwayat perhitungan</h2><span>3 perhitungan</span></div>
+        <div class="table-scroll"><table class="history-table">
+          <thead><tr><th>PENILAIAN</th><th>TANGGAL &amp; WAKTU</th><th>JUMLAH ALTERNATIF</th><th>JUMLAH KRITERIA</th><th>REKOMENDASI</th><th>AKSI</th></tr></thead>
+          <tbody>
+            <tr><td>Seleksi Supplier<br><span class="report-model-kind">Supplier</span></td><td>17 Okt 2026, 19.05 WIB</td><td>5</td><td>3</td><td>CV Sumber Makmur</td><td><span class="history-actions"><button class="button small">□ &nbsp; Lihat hasil perhitungan</button><button class="row-action">□</button></span></td></tr>
+            <tr><td>Seleksi Supplier<br><span class="report-model-kind">Supplier</span></td><td>16 Okt 2026, 15.42 WIB</td><td>4</td><td>3</td><td>PT Niaga Utama</td><td><span class="history-actions"><button class="button small">□ &nbsp; Lihat hasil perhitungan</button><button class="row-action">□</button></span></td></tr>
+            <tr><td>Seleksi Supplier<br><span class="report-model-kind">Supplier</span></td><td>15 Okt 2026, 10.18 WIB</td><td>5</td><td>3</td><td>UD Berkah Jaya</td><td><span class="history-actions"><button class="button small">□ &nbsp; Lihat hasil perhitungan</button><button class="row-action">□</button></span></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+    </main>
+  </section>
+
+  <section class="screen app-screen" id="alternatif">
+    <div class="screen-label">05 · Kelola Data Alternatif</div>
+    <header class="app-header">
+      <div class="app-brand"><span class="brand-mark"></span><strong>Rantai · SPK</strong></div>
+      <nav class="app-nav" aria-label="Navigasi Staf SPK"><a class="active" href="#alternatif"><span class="nav-icon"></span>Kelola Data Alternatif</a></nav>
+      <div class="account"><span class="account-copy"><strong>Andi Saputra</strong><span>Staf Pengadaan</span></span><button class="logout">□ &nbsp; Keluar</button></div>
+    </header>
+    <main class="content">
+      <div class="page-heading"><div><h1>Kelola Data Alternatif</h1><p>Seleksi Supplier · Tambahkan nama supplier satu per satu.</p></div><button class="button">＋ Tambah supplier</button></div>
+      <section class="panel table-panel">
+        <div class="toolbar"><h2>Daftar alternatif</h2><span>3 alternatif</span></div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>ID ALTERNATIF</th><th>NAMA SUPPLIER</th><th>DESKRIPSI</th><th>HARGA PENAWARAN</th><th>KUALITAS PRODUK</th><th>KETEPATAN PENGIRIMAN</th><th>AKSI</th></tr></thead>
+          <tbody>
+            <tr><td>A01</td><td>CV Sumber Makmur</td><td>Distributor bahan baku industri</td><td>Rp 12.500.000</td><td>Sangat baik (5)</td><td>3 hari</td><td><span class="actions"><button class="row-action">□ &nbsp; Edit</button><button class="row-action">□ &nbsp; Hapus</button></span></td></tr>
+            <tr><td>A02</td><td>PT Niaga Utama</td><td>Pemasok regional</td><td>Rp 11.800.000</td><td>Baik (4)</td><td>5 hari</td><td><span class="actions"><button class="row-action">□ &nbsp; Edit</button><button class="row-action">□ &nbsp; Hapus</button></span></td></tr>
+            <tr><td>A03</td><td>UD Berkah Jaya</td><td>Supplier lokal</td><td>Rp 13.100.000</td><td>Sangat baik (5)</td><td>2 hari</td><td><span class="actions"><button class="row-action">□ &nbsp; Edit</button><button class="row-action">□ &nbsp; Hapus</button></span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="pagination"><span>Menampilkan 1–3 dari 3 data</span><span class="pagination-right"><button class="pagination-button">‹ Sebelumnya</button><span>Halaman 1 dari 1</span><button class="pagination-button">Selanjutnya ›</button></span></div>
+      </section>
+    </main>
+  </section>
+
+  <section class="screen app-screen" id="user">
+    <div class="screen-label">06 · Kelola User</div>
+    <header class="app-header">
+      <div class="app-brand"><span class="brand-mark"></span><strong>Rantai · SPK</strong></div>
+      <nav class="app-nav" aria-label="Navigasi Admin"><a class="active" href="#user"><span class="nav-icon"></span>Kelola User</a></nav>
+      <div class="account"><span class="account-copy"><strong>Siti Rahmawati</strong><span>Administrator</span></span><button class="logout">□ &nbsp; Keluar</button></div>
+    </header>
+    <main class="content">
+      <div class="page-heading"><div><h1>Kelola User</h1><p>Lihat, tambah, ubah, atau hapus akun pengguna.</p></div><button class="button">＋ Tambah</button></div>
+      <section class="panel table-panel">
+        <div class="toolbar"><h2>Daftar user ([jumlah])</h2></div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>ID USER</th><th>USERNAME</th><th>NAMA LENGKAP</th><th>JABATAN</th><th>EMAIL</th><th>NO HP</th><th>ROLE AKSES</th><th>AKSI</th></tr></thead>
+          <tbody>
+            <tr><td>U01</td><td>admin.siti</td><td>Siti Rahmawati</td><td>Administrator</td><td>siti.rahmawati@example.test</td><td>081234560101</td><td>Admin</td><td><span class="actions"><button class="row-action">□ &nbsp; Edit</button><button class="row-action">□ &nbsp; Hapus</button></span></td></tr>
+            <tr><td>U02</td><td>andi.staff</td><td>Andi Saputra</td><td>Staf Pengadaan</td><td>andi.saputra@example.test</td><td>081234560102</td><td>Staf SPK</td><td><span class="actions"><button class="row-action">□ &nbsp; Edit</button><button class="row-action">□ &nbsp; Hapus</button></span></td></tr>
+            <tr><td>U03</td><td>rina.manager</td><td>Rina Puspita</td><td>Manajer Pengadaan</td><td>rina.puspita@example.test</td><td>081234560103</td><td>Manajer SPK</td><td><span class="actions"><button class="row-action">□ &nbsp; Edit</button><button class="row-action">□ &nbsp; Hapus</button></span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="pagination"><span>Menampilkan 1–3 dari 3 data</span><span class="pagination-right"><button class="pagination-button">‹ Sebelumnya</button><span>Halaman 1 dari 1</span><button class="pagination-button">Selanjutnya ›</button></span></div>
+      </section>
+    </main>
+  </section>
+  <script>
+    const screens = [...document.querySelectorAll(".screen")];
+    const jumpLinks = [...document.querySelectorAll(".jump-nav a")];
+
+    function showScreen(id, updateHash = true) {
+      const target = screens.find((screen) => screen.id === id) || screens[0];
+      screens.forEach((screen) => screen.classList.toggle("active", screen === target));
+      jumpLinks.forEach((link) => link.classList.toggle("active", link.hash === `#${target.id}`));
+      if (updateHash) history.replaceState(null, "", `#${target.id}`);
+    }
+
+    jumpLinks.forEach((link) => link.addEventListener("click", (event) => {
+      event.preventDefault();
+      showScreen(link.hash.slice(1));
+    }));
+    document.querySelectorAll(".app-nav a").forEach((link) => link.addEventListener("click", (event) => {
+      const target = link.hash.slice(1);
+      if (!screens.some((screen) => screen.id === target)) return;
+      event.preventDefault();
+      showScreen(target);
+    }));
+    showScreen(location.hash.slice(1), false);
+  </script>
+</body>
+</html>

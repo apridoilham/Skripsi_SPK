@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perhitungan SPK · SPK Supplier</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-layout calculation-layout">
+    <aside class="sidebar">
+      <a class="side-brand" href="login.html"><span class="brand-box"></span><span>SPK Supplier</span></a>
+      <div class="profile-box"><span class="avatar-box"></span><span class="profile-copy"><span class="placeholder-line"></span><span class="placeholder-line short"></span></span></div>
+      <p class="nav-caption">MENU</p>
+      <nav class="navigation" aria-label="Menu Manajer Pengadaan">
+        <a class="nav-link" href="kelola-kriteria.html"><span class="nav-icon"></span><span>Kelola Kriteria</span></a>
+        <a class="nav-link active" href="perhitungan.html"><span class="nav-icon"></span><span>Perhitungan SPK</span></a>
+        <a class="nav-link" href="penentuan-supplier.html"><span class="nav-icon"></span><span>Penentuan Supplier</span></a>
+      </nav>
+      <div class="side-bottom"><a class="logout-link" href="login.html">□ &nbsp; Keluar</a></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><span class="topbar-title">Perhitungan SPK</span><span class="role-box" aria-label="Placeholder peran"></span></header>
+      <div class="content">
+        <div class="page-heading"><div><h1>Perhitungan SPK</h1><p>Proses Fuzzy AHP–TOPSIS untuk memperoleh peringkat supplier.</p></div><button class="wire-button" type="button">⌁ &nbsp; Proses perhitungan</button></div>
+
+        <section class="calculation-card">
+          <h2>Hasil perhitungan</h2>
+          <div class="calculation-table-wrap">
+            <table class="calculation-table">
+              <thead><tr><th>PERINGKAT</th><th>NAMA SUPPLIER</th><th>SKOR</th></tr></thead>
+              <tbody>
+                <tr><td><span class="placeholder-line short"></span></td><td><span class="placeholder-line"></span></td><td><span class="placeholder-line short"></span></td></tr>
+                <tr><td><span class="placeholder-line short"></span></td><td><span class="placeholder-line"></span></td><td><span class="placeholder-line short"></span></td></tr>
+                <tr><td><span class="placeholder-line short"></span></td><td><span class="placeholder-line"></span></td><td><span class="placeholder-line short"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="calculation-card weights-card">
+          <h2>Bobot kriteria</h2>
+          <div class="calculation-weight"><span class="weight-name-placeholder"></span><span class="weight-value-placeholder"></span></div>
+          <div class="calculation-weight"><span class="weight-name-placeholder"></span><span class="weight-value-placeholder"></span></div>
+          <div class="calculation-weight"><span class="weight-name-placeholder"></span><span class="weight-value-placeholder"></span></div>
+          <div class="calculation-weight"><span class="weight-name-placeholder"></span><span class="weight-value-placeholder"></span></div>
+          <div class="calculation-weight"><span class="weight-name-placeholder"></span><span class="weight-value-placeholder"></span></div>
+          <div class="calculation-weight"><span class="weight-name-placeholder"></span><span class="weight-value-placeholder"></span></div>
+        </section>
+
+        <a class="wire-link calculation-next" href="penentuan-supplier.html">□ &nbsp; Lanjut ke penentuan supplier</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

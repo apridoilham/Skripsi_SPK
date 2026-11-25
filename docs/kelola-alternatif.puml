@@ -1,0 +1,111 @@
+@startuml Sequence_Diagram_UC_04_Kelola_Alternatif
+title Sequence Diagram UC-04 — Kelola Data Alternatif
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 150
+skinparam responseMessageBelowArrow true
+skinparam BoxPadding 8
+
+actor "Staf Pengadaan" as Aktor
+boundary "alternatifView" as View
+control "alternatifController" as Controller
+entity "alternatifModel" as Model
+database "alternatif" as Tabel
+
+Aktor -> View : 1. Klik menu "Kelola Data Alternatif"
+activate View
+View -> Controller : 2. Meminta daftar alternatif
+activate Controller
+Controller -> Model : 3. Mengambil daftar alternatif
+activate Model
+Model -> Tabel : 4. Membaca data alternatif
+activate Tabel
+Tabel --> Model : 5. Mengembalikan data alternatif
+deactivate Tabel
+Model --> Controller : 6. Mengembalikan daftar alternatif
+deactivate Model
+Controller --> View : 7. Mengirim daftar alternatif
+deactivate Controller
+View --> Aktor : 8. Menampilkan daftar alternatif
+
+group Typical Course of Event — Tambah
+    Aktor -> View : 9. Klik tombol "Tambah"
+    View --> Aktor : 10. Menampilkan form tambah alternatif baru
+    Aktor -> View : 11. Input data alternatif baru
+    Aktor -> View : 12. Klik tombol "Simpan Alternatif"
+    View -> Controller : 13. Mengirim input alternatif
+    activate Controller
+    Controller -> Controller : 14. Memvalidasi input
+    alt Input valid
+        Controller -> Model : 15. Menyimpan data
+        activate Model
+        Model -> Tabel : 16. Menyimpan data alternatif
+        activate Tabel
+        Tabel --> Model : 17. Data tersimpan
+        deactivate Tabel
+        Model --> Controller : 18. Data berhasil disimpan
+        deactivate Model
+        Controller --> View : 19. Mengirim hasil penyimpanan
+        deactivate Controller
+        View --> Aktor : 20. Menampilkan pesan sukses
+    else Input tidak valid
+        Controller --> View : 21. Menyampaikan hasil validasi tidak valid
+        deactivate Controller
+        View --> Aktor : 22. Menampilkan pesan gagal dan kembali\nke langkah 10
+    end
+end
+
+group Alternative Course — Edit
+    Aktor -> View : 23. Aktor klik tombol "Edit"
+    View --> Aktor : 24. Sistem menampilkan form edit alternatif
+    Aktor -> View : 25. Aktor ubah data alternatif
+    Aktor -> View : 26. Aktor klik "Simpan Perubahan"
+    View -> Controller : 27. Mengirim perubahan data alternatif
+    activate Controller
+    Controller -> Controller : 28. Sistem memvalidasi input
+    alt Input valid
+        Controller -> Model : 29. Menyimpan data
+        activate Model
+        Model -> Tabel : 30. Memperbarui data alternatif
+        activate Tabel
+        Tabel --> Model : 31. Data diperbarui
+        deactivate Tabel
+        Model --> Controller : 32. Data berhasil disimpan
+        deactivate Model
+        Controller --> View : 33. Mengirim hasil perubahan
+        deactivate Controller
+        View --> Aktor : 34. Menampilkan pesan sukses
+    else Input tidak valid
+        Controller --> View : 35. Menyampaikan hasil validasi tidak valid
+        deactivate Controller
+        View --> Aktor : 36. Menampilkan pesan gagal dan kembali\nke langkah 24
+    end
+end
+
+group Alternative Course — Hapus
+    Aktor -> View : 37. Aktor klik tombol "Hapus"
+    View --> Aktor : 38. Sistem menampilkan dialog "Yakin Hapus?"
+    alt Konfirmasi "OK"
+        Aktor -> View : 39. Aktor memilih Konfirmasi "OK"
+        View -> Controller : 40. Meminta penghapusan data alternatif
+        activate Controller
+        Controller -> Model : 41. Menghapus data
+        activate Model
+        Model -> Tabel : 42. Menghapus data alternatif
+        activate Tabel
+        Tabel --> Model : 43. Data terhapus
+        deactivate Tabel
+        Model --> Controller : 44. Penghapusan berhasil
+        deactivate Model
+        Controller --> View : 45. Mengirim hasil penghapusan
+        deactivate Controller
+        View --> Aktor : 46. Sistem menghapus data
+        View --> Aktor : 47. Sistem menampilkan pesan sukses
+    else Konfirmasi "Batal"
+        Aktor -> View : 48. Aktor memilih Konfirmasi "Batal"
+        View --> Aktor : 49. Sistem kembali ke langkah 8
+    end
+end
+
+deactivate View
+@enduml

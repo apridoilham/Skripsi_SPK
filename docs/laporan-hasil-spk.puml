@@ -1,0 +1,47 @@
+@startuml Sequence_Diagram_Laporan_Hasil_SPK
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 150
+skinparam responseMessageBelowArrow true
+
+actor "Manajer Pengadaan" as manajer
+boundary "laporanView" as laporanView
+control "laporanController" as laporanController
+entity "laporanModel" as laporanModel
+database "laporan" as laporan
+
+manajer -> laporanView : 1. Klik menu "Laporan Hasil SPK"
+activate laporanView
+laporanView -> laporanController : 2. Meminta riwayat perhitungan
+activate laporanController
+laporanController -> laporanModel : 3. Mengambil riwayat perhitungan
+activate laporanModel
+laporanModel -> laporan : 4. Membaca riwayat perhitungan
+activate laporan
+laporan --> laporanModel : 5. Mengembalikan riwayat perhitungan
+deactivate laporan
+laporanModel --> laporanController : 6. Mengirim riwayat perhitungan
+deactivate laporanModel
+laporanController --> laporanView : 7. Mengirim riwayat perhitungan
+deactivate laporanController
+laporanView --> manajer : 8. Menampilkan riwayat perhitungan SPK
+
+manajer -> laporanView : 9. Klik tombol "Lihat hasil perhitungan"\npada rekaman yang dipilih
+laporanView -> laporanController : 10. Meminta detail hasil perhitungan
+activate laporanController
+laporanController -> laporanModel : 11. Mengambil detail hasil
+activate laporanModel
+laporanModel -> laporan : 12. Membaca detail perhitungan
+activate laporan
+laporan --> laporanModel : 13. Mengembalikan detail perhitungan
+deactivate laporan
+laporanModel --> laporanController : 14. Mengirim detail hasil perhitungan
+deactivate laporanModel
+laporanController --> laporanView : 15. Mengirim detail hasil perhitungan
+deactivate laporanController
+laporanView --> manajer : 16. Menampilkan detail hasil perhitungan SPK
+
+manajer -> laporanView : 17. Klik tombol "Unduh PDF"
+laporanView --> manajer : 18. Menyimpan laporan sebagai PDF
+deactivate laporanView
+@enduml

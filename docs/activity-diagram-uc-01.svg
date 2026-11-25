@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="653mm" viewBox="0 0 1300 2020">
+<defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="8.3" refY="5" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L10,5 L0,10 z" fill="#52657a"/>
+      </marker>
+      <style>
+        text { font-family: Arial, sans-serif; fill: #26384a; }
+        .title { font-size: 29px; font-weight: 700; }
+        .lane-title { font-size: 24px; font-weight: 700; }
+        .node-text { font-size: 17px; text-anchor: middle; dominant-baseline: middle; }
+        .edge-label { font-size: 15px; font-weight: 700; }
+        .lane { stroke: #9bb0c4; stroke-width: 2; }
+        .flow { fill: none; stroke: #52657a; stroke-width: 2.2; marker-end: url(#arrow); }
+        .thin { fill: none; stroke: #52657a; stroke-width: 2; marker-end: url(#arrow); }
+      </style>
+    </defs>
+<rect x="0" y="0" width="1300" height="2020" fill="#ffffff"/>
+<text class="title" x="650" y="48" text-anchor="middle">Activity Diagram Kelola User (UC-01)</text>
+<rect class="lane" x="28" y="75" width="602" height="1905" rx="12" fill="#f5f9fd"/>
+<rect class="lane" x="642" y="75" width="630" height="1905" rx="12" fill="#f8fafc"/>
+<rect x="28" y="75" width="602" height="58" rx="12" fill="#eaf1f8"/>
+<rect x="642" y="75" width="630" height="58" rx="12" fill="#eaf1f8"/>
+<text class="lane-title" x="329" y="105" text-anchor="middle" dominant-baseline="middle">Admin</text>
+<text class="lane-title" x="957" y="105" text-anchor="middle" dominant-baseline="middle">Sistem</text>
+<text x="372" y="164" font-size="16" text-anchor="middle" dominant-baseline="middle">Mulai</text>
+<polyline class="flow" points="329,164 329,192" marker-end="url(#arrow)"/>
+<rect x="204.0" y="196.0" width="250" height="58" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="329" y="225.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Klik menu "Kelola User"</text>
+<polyline class="flow" points="454,225 820,225" marker-end="url(#arrow)"/>
+<rect x="830.0" y="196.0" width="250" height="58" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="955" y="225.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Menampilkan daftar user</text>
+<polyline class="flow" points="955,254 955,292 329,292 329,319" marker-end="url(#arrow)"/>
+<polygon points="329,319.0 406.5,357 329,395.0 251.5,357" fill="#fff5d9" stroke="#26384a" stroke-width="2"/>
+<text x="329" y="357.0" font-size="16" text-anchor="middle" dominant-baseline="middle" font-weight="700">Pilih aksi</text>
+<text x="113" y="430" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#52657a">Tambah</text>
+<text x="570" y="940" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#52657a">Edit</text>
+<text x="100" y="1475" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#52657a">Hapus</text>
+<polyline class="flow" points="329,395 329,425" marker-end="url(#arrow)"/>
+<polyline class="flow" points="402,357 565,357 565,955 455,955 455,987" marker-end="url(#arrow)"/>
+<polyline class="flow" points="252,357 48,357 48,1505 200,1505 200,1535" marker-end="url(#arrow)"/>
+<rect x="209.0" y="427.0" width="240" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="329" y="455.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Klik tombol "Tambah"</text>
+<polyline class="flow" points="449,455 830,455" marker-end="url(#arrow)"/>
+<rect x="835.0" y="427.0" width="250" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="444.375" font-size="17" text-anchor="middle" dominant-baseline="middle">Menampilkan form</text>
+<text x="960" y="465.625" font-size="17" text-anchor="middle" dominant-baseline="middle">tambah user baru</text>
+<polyline class="flow" points="329,483 329,510" marker-end="url(#arrow)"/>
+<rect x="209.0" y="510.0" width="240" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="329" y="538.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Input data user baru</text>
+<polyline class="flow" points="329,566 329,595" marker-end="url(#arrow)"/>
+<rect x="209.0" y="595.0" width="240" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="329" y="623.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Klik tombol "Simpan user"</text>
+<polyline class="flow" points="449,623 830,623" marker-end="url(#arrow)"/>
+<rect x="835.0" y="595.0" width="250" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="623.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Memvalidasi input</text>
+<polyline class="flow" points="960,651 960,676" marker-end="url(#arrow)"/>
+<polygon points="960,676.0 1030.0,714 960,752.0 890.0,714" fill="#fff5d9" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="714.0" font-size="16" text-anchor="middle" dominant-baseline="middle" font-weight="700">Input valid?</text>
+<polyline class="flow" points="960,752 960,778" marker-end="url(#arrow)"/>
+<text x="985" y="766" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#52657a">Iya</text>
+<rect x="835.0" y="778.0" width="250" height="56" rx="12" fill="#edf8f0" stroke="#43855d" stroke-width="2"/>
+<text x="960" y="806.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Menyimpan data user</text>
+<polyline class="flow" points="960,834 960,861" marker-end="url(#arrow)"/>
+<rect x="835.0" y="861.0" width="250" height="56" rx="12" fill="#edf8f0" stroke="#43855d" stroke-width="2"/>
+<text x="960" y="889.0" font-size="16" text-anchor="middle" dominant-baseline="middle">Menampilkan pesan sukses</text>
+<polyline class="flow" points="1030,714 1100,714 1100,806" marker-end="url(#arrow)"/>
+<text x="1060" y="745" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#52657a">Tidak</text>
+<rect x="1100.0" y="778.0" width="170" height="56" rx="12" fill="#fff0ef" stroke="#c65353" stroke-width="2"/>
+<text x="1185" y="806.0" font-size="14" text-anchor="middle" dominant-baseline="middle">Menampilkan pesan gagal</text>
+<polyline class="flow" points="1270,806 1280,806 1280,538 449,538" marker-end="url(#arrow)"/>
+<polyline class="flow" points="960,917 960,927" marker-end="url(#arrow)"/>
+<rect x="835.0" y="927.0" width="250" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="955.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Memperbarui daftar user</text>
+<polyline class="flow" points="1085,955 1210,955 1210,1910 1085,1910" marker-end="url(#arrow)"/>
+<rect x="209.0" y="987.0" width="240" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="329" y="1015.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Klik tombol "Edit"</text>
+<polyline class="flow" points="449,1015 830,1015" marker-end="url(#arrow)"/>
+<rect x="835.0" y="987.0" width="250" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="1015.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Menampilkan form edit user</text>
+<polyline class="flow" points="329,1043 329,1070" marker-end="url(#arrow)"/>
+<rect x="209.0" y="1070.0" width="240" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="329" y="1098.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Ubah data user</text>
+<polyline class="flow" points="329,1126 329,1155" marker-end="url(#arrow)"/>
+<rect x="199.0" y="1155.0" width="260" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="329" y="1183.0" font-size="16" text-anchor="middle" dominant-baseline="middle">Klik tombol "Simpan Perubahan"</text>
+<polyline class="flow" points="459,1183 830,1183" marker-end="url(#arrow)"/>
+<rect x="835.0" y="1155.0" width="250" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="1183.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Memvalidasi input</text>
+<polyline class="flow" points="960,1211 960,1236" marker-end="url(#arrow)"/>
+<polygon points="960,1236.0 1030.0,1274 960,1312.0 890.0,1274" fill="#fff5d9" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="1274.0" font-size="16" text-anchor="middle" dominant-baseline="middle" font-weight="700">Input valid?</text>
+<polyline class="flow" points="960,1312 960,1338" marker-end="url(#arrow)"/>
+<text x="985" y="1326" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#52657a">Iya</text>
+<rect x="825.0" y="1338.0" width="270" height="56" rx="12" fill="#edf8f0" stroke="#43855d" stroke-width="2"/>
+<text x="960" y="1366.0" font-size="16" text-anchor="middle" dominant-baseline="middle">Menyimpan perubahan user</text>
+<polyline class="flow" points="960,1394 960,1421" marker-end="url(#arrow)"/>
+<rect x="835.0" y="1421.0" width="250" height="56" rx="12" fill="#edf8f0" stroke="#43855d" stroke-width="2"/>
+<text x="960" y="1449.0" font-size="16" text-anchor="middle" dominant-baseline="middle">Menampilkan pesan sukses</text>
+<polyline class="flow" points="1030,1274 1100,1274 1100,1366" marker-end="url(#arrow)"/>
+<text x="1060" y="1305" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#52657a">Tidak</text>
+<rect x="1100.0" y="1338.0" width="170" height="56" rx="12" fill="#fff0ef" stroke="#c65353" stroke-width="2"/>
+<text x="1185" y="1366.0" font-size="14" text-anchor="middle" dominant-baseline="middle">Menampilkan pesan gagal</text>
+<polyline class="flow" points="1270,1366 1280,1366 1280,1098 459,1098" marker-end="url(#arrow)"/>
+<polyline class="flow" points="960,1477 960,1487" marker-end="url(#arrow)"/>
+<rect x="835.0" y="1487.0" width="250" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="1515.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Memperbarui daftar user</text>
+<polyline class="flow" points="1085,1515 1230,1515 1230,1910 1085,1910" marker-end="url(#arrow)"/>
+<rect x="209.0" y="1535.0" width="240" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="329" y="1563.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Klik tombol "Hapus"</text>
+<polyline class="flow" points="449,1563 830,1563" marker-end="url(#arrow)"/>
+<rect x="835.0" y="1535.0" width="250" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="1552.375" font-size="17" text-anchor="middle" dominant-baseline="middle">Menampilkan dialog</text>
+<text x="960" y="1573.625" font-size="17" text-anchor="middle" dominant-baseline="middle">"Yakin Hapus?"</text>
+<polyline class="flow" points="329,1591 329,1597" marker-end="url(#arrow)"/>
+<polygon points="329,1597.0 414.0,1640 329,1683.0 244.0,1640" fill="#fff5d9" stroke="#26384a" stroke-width="2"/>
+<text x="329" y="1640.0" font-size="16" text-anchor="middle" dominant-baseline="middle" font-weight="700">Konfirmasi?</text>
+<polyline class="flow" points="414,1640 830,1640" marker-end="url(#arrow)"/>
+<text x="625" y="1622" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#52657a">Batal</text>
+<rect x="835.0" y="1612.0" width="250" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="1640.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Kembali ke daftar user</text>
+<polyline class="flow" points="329,1683 329,1710 745,1710 745,1742" marker-end="url(#arrow)"/>
+<text x="355" y="1700" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#52657a">OK</text>
+<rect x="745.0" y="1742.0" width="250" height="56" rx="12" fill="#fff0ef" stroke="#c65353" stroke-width="2"/>
+<text x="870" y="1770.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Menghapus data user</text>
+<polyline class="flow" points="870,1798 870,1825" marker-end="url(#arrow)"/>
+<rect x="745.0" y="1825.0" width="250" height="56" rx="12" fill="#edf8f0" stroke="#43855d" stroke-width="2"/>
+<text x="870" y="1853.0" font-size="16" text-anchor="middle" dominant-baseline="middle">Menampilkan pesan sukses</text>
+<polyline class="flow" points="870,1881 870,1910" marker-end="url(#arrow)"/>
+<rect x="835.0" y="1882.0" width="250" height="56" rx="12" fill="#ffffff" stroke="#26384a" stroke-width="2"/>
+<text x="960" y="1910.0" font-size="17" text-anchor="middle" dominant-baseline="middle">Memperbarui daftar user</text>
+<polyline class="flow" points="1085,1640 1250,1640 1250,1910 1085,1910" marker-end="url(#arrow)"/>
+<polyline class="flow" points="960,1938 960,1970" marker-end="url(#arrow)"/>
+<circle cx="960" cy="1993" r="18" fill="white" stroke="#26384a" stroke-width="3"/>
+<circle cx="960" cy="1993" r="11" fill="#26384a"/>
+<text x="1000" y="1993" font-size="17" text-anchor="middle" dominant-baseline="middle">Selesai</text>
+</svg>

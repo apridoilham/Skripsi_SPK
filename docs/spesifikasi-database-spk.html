@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Spesifikasi Database SPK Seleksi Supplier</title>
+  <style>
+    * { box-sizing: border-box; }
+    @page { size: A4; margin: 15mm 14mm 16mm; }
+    body {
+      color: #172033;
+      font-family: Arial, sans-serif;
+      font-size: 9pt;
+      line-height: 1.35;
+      margin: 0;
+    }
+    h1 { font-size: 17pt; margin: 0 0 2mm; text-align: center; }
+    .subtitle { color: #566176; font-size: 9pt; margin: 0 0 5mm; text-align: center; }
+    h2 { font-size: 12pt; margin: 0 0 2mm; }
+    h3 { font-size: 9.5pt; margin: 4mm 0 1.5mm; }
+    p { margin: 1.5mm 0; }
+    .scope {
+      background: #f3f6fa;
+      border-left: 3px solid #607996;
+      margin: 0 0 5mm;
+      padding: 2.5mm 3mm;
+    }
+    .metadata { margin-bottom: 3mm; }
+    .metadata p { margin: 0 0 1mm; }
+    table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+    th, td {
+      border: 1px solid #596579;
+      padding: 1.45mm 1.7mm;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    thead th { background: #e7edf5; text-align: center; }
+    th:nth-child(1) { width: 22%; }
+    th:nth-child(2) { width: 19%; }
+    th:nth-child(3) { width: 17%; }
+    th:nth-child(4) { width: 42%; }
+    .subtable { margin-top: 2mm; }
+    .subtable th:nth-child(1) { width: 25%; }
+    .subtable th:nth-child(2) { width: 28%; }
+    .subtable th:nth-child(3) { width: 47%; }
+    .section { break-before: page; page-break-before: always; }
+    .footnote { color: #4b5565; font-size: 8pt; margin-top: 2.5mm; }
+    .footer {
+      border-top: 1px solid #c6ccd5;
+      color: #667085;
+      font-size: 7.5pt;
+      margin-top: 5mm;
+      padding-top: 1.5mm;
+      text-align: center;
+    }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+  </style>
+</head>
+<body>
+  <h1>Spesifikasi Database</h1>
+  <p class="subtitle">Sistem Pendukung Keputusan Penentuan Supplier · MongoDB / Mongoose</p>
+  <div class="scope">
+    <strong>Ruang lingkup.</strong> Dokumen ini merinci lima collection utama sesuai permintaan: <code>users</code>,
+    <code>kriteria</code>, <code>alternatif</code>, <code>perhitungan</code>, dan <code>laporan</code>.
+    Database aplikasi juga memiliki collection pendukung <code>decisionmodels</code> dan <code>criterionweights</code>;
+    keduanya bukan bagian dari lima spesifikasi pada dokumen ini.
+  </div>
+  <p><strong>Catatan pembacaan:</strong> Aplikasi menggunakan MongoDB, bukan tabel relasional SQL. Tipe data di bawah
+    mengikuti schema Mongoose/BSON. Kolom panjang/batas hanya menyebut batas yang benar-benar divalidasi atau
+    didefinisikan aplikasi; “Tidak ditetapkan” berarti schema tidak menetapkan batas panjang, bukan nilai perkiraan.</p>
+  <p class="footnote">Data bertanda “tertanam” adalah subdokumen/array di dalam dokumen collection terkait, bukan tabel atau collection terpisah.</p>
+
+  <section>
+    <h2>a. Spesifikasi collection <em>users</em></h2>
+    <div class="metadata">
+      <p><strong>Nama collection:</strong> users</p>
+      <p><strong>Primary key MongoDB:</strong> _id (String). API menampilkan nilai yang sama sebagai <code>id_users</code>.</p>
+      <p><strong>Fungsi:</strong> Menyimpan akun, kredensial, profil, dan role pengguna.</p>
+    </div>
+    <table>
+      <thead><tr><th>Nama Field</th><th>Tipe Data</th><th>Panjang / Batas</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td>_id</td><td>String</td><td>U01, U02, ...</td><td>Primary key; ID berurutan yang juga dikembalikan API sebagai id_users.</td></tr>
+        <tr><td>username</td><td>String</td><td>Maks. 100 karakter</td><td>Wajib, unik, disimpan huruf kecil; digunakan untuk login.</td></tr>
+        <tr><td>nama_lengkap</td><td>String</td><td>Maks. 255 karakter</td><td>Wajib; nama lengkap pengguna.</td></tr>
+        <tr><td>email</td><td>String</td><td>Maks. 100 karakter</td><td>Wajib, unik, huruf kecil, dan divalidasi sebagai alamat email.</td></tr>
+        <tr><td>no_hp</td><td>BSON Int64 (Mongoose BigInt)</td><td>1–20 digit; nullable</td><td>Nomor handphone. Input dibatasi digit dan rentang signed BIGINT.</td></tr>
+        <tr><td>password</td><td>String</td><td>8–255 karakter sebelum hashing</td><td>Wajib; yang disimpan adalah hash bcrypt, bukan kata sandi asli. Tidak dikirim dalam respons publik.</td></tr>
+        <tr><td>role</td><td>String (enum)</td><td>Salah satu nilai yang ditetapkan</td><td>Wajib: Admin, Manajer Pengadaan, atau Staf Pengadaan.</td></tr>
+      </tbody>
+    </table>
+    <p class="footnote">Schema users tidak menggunakan timestamps otomatis dan tidak menyimpan field id_users terpisah; id_users adalah virtual yang membaca _id.</p>
+  </section>
+
+  <section class="section">
+    <h2>b. Spesifikasi collection <em>kriteria</em></h2>
+    <div class="metadata">
+      <p><strong>Nama collection:</strong> kriteria</p>
+      <p><strong>Primary key MongoDB:</strong> _id (ObjectId). <code>id_kriteria</code> adalah field unik yang secara default bernilai sama dengan _id.</p>
+      <p><strong>Fungsi:</strong> Menyimpan kriteria penilaian, konfigurasi input, opsi jawaban, dan perbandingan berpasangan Fuzzy AHP.</p>
+    </div>
+    <table>
+      <thead><tr><th>Nama Field</th><th>Tipe Data</th><th>Panjang / Batas</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td>_id</td><td>ObjectId</td><td>12 byte</td><td>Primary key yang dibuat/dikelola MongoDB.</td></tr>
+        <tr><td>id_kriteria</td><td>ObjectId</td><td>12 byte</td><td>Wajib dan unik; default-nya mengikuti _id. Dipakai sebagai ID kriteria pada API/UI.</td></tr>
+        <tr><td>decisionModel</td><td>ObjectId</td><td>12 byte</td><td>Wajib; referensi ke penilaian di collection pendukung decisionmodels dan diindeks.</td></tr>
+        <tr><td>name</td><td>String</td><td>Tidak ditetapkan di schema</td><td>Wajib; nama kriteria, spasi tepi dipangkas.</td></tr>
+        <tr><td>unit</td><td>String</td><td>Tidak ditetapkan di schema</td><td>Satuan/keterangan; default string kosong.</td></tr>
+        <tr><td>type</td><td>String (enum)</td><td>benefit atau cost</td><td>Wajib; menentukan arah preferensi kriteria.</td></tr>
+        <tr><td>inputType</td><td>String (enum)</td><td>numeric atau enum</td><td>Wajib; default numeric.</td></tr>
+        <tr><td>options</td><td>Array subdokumen tertanam</td><td>Minimal 2 opsi untuk enum</td><td>Daftar jawaban dan skor untuk kriteria bertipe enum.</td></tr>
+        <tr><td>options[].id</td><td>String</td><td>Maks. 50 karakter pada input</td><td>ID opsi; wajib pada setiap opsi.</td></tr>
+        <tr><td>options[].label</td><td>String</td><td>Maks. 100 karakter</td><td>Label pilihan; wajib dan dipangkas.</td></tr>
+        <tr><td>options[].score</td><td>Number (BSON Double)</td><td>Harus lebih dari 0 pada input</td><td>Skor numerik opsi; wajib.</td></tr>
+        <tr><td>pairwise</td><td>Array subdokumen tertanam</td><td>0..n pasangan</td><td>Perbandingan kriteria untuk Fuzzy AHP.</td></tr>
+        <tr><td>pairwise[].criterion</td><td>ObjectId</td><td>12 byte</td><td>Referensi kriteria pembanding; wajib pada pasangan.</td></tr>
+        <tr><td>pairwise[].judgment</td><td>Number</td><td>Bilangan bulat 1–9</td><td>Nilai skala perbandingan; wajib.</td></tr>
+        <tr><td>createdAt</td><td>Date</td><td>Timestamp</td><td>Waktu pembuatan; dibuat otomatis oleh timestamps.</td></tr>
+        <tr><td>updatedAt</td><td>Date</td><td>Timestamp</td><td>Waktu pembaruan terakhir; diperbarui otomatis.</td></tr>
+      </tbody>
+    </table>
+    <p class="footnote">Subdokumen options dan pairwise tidak memiliki _id masing-masing.</p>
+  </section>
+
+  <section class="section">
+    <h2>c. Spesifikasi collection <em>alternatif</em></h2>
+    <div class="metadata">
+      <p><strong>Nama collection:</strong> alternatif</p>
+      <p><strong>Primary key MongoDB:</strong> _id (String UUID). <code>id_suppliers</code> menyimpan UUID yang sama; <code>displayId</code> adalah ID berurutan seperti A01.</p>
+      <p><strong>Fungsi:</strong> Menyimpan profil supplier dan nilai evaluasinya untuk setiap kriteria.</p>
+    </div>
+    <table>
+      <thead><tr><th>Nama Field</th><th>Tipe Data</th><th>Panjang / Batas</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td>_id</td><td>String</td><td>UUID</td><td>Primary key internal supplier.</td></tr>
+        <tr><td>id_suppliers</td><td>String</td><td>Maks. 50 karakter</td><td>Wajib dan unik; UUID yang juga disimpan pada _id.</td></tr>
+        <tr><td>displayId</td><td>String</td><td>Maks. 20 karakter</td><td>ID tampilan berurutan per penilaian, misalnya A01. Unik dalam penilaian jika terisi.</td></tr>
+        <tr><td>decisionModel</td><td>ObjectId</td><td>12 byte</td><td>Referensi ke penilaian; digunakan untuk mengelompokkan supplier. Field tidak ditandai required di schema.</td></tr>
+        <tr><td>nama_supplier</td><td>String</td><td>Maks. 100 karakter pada input</td><td>Wajib; nama supplier, spasi tepi dipangkas.</td></tr>
+        <tr><td>alamat</td><td>String</td><td>Maks. 1.000 karakter pada input</td><td>Alamat/deskripsi supplier; default string kosong.</td></tr>
+        <tr><td>no_telepon</td><td>BSON Int64 (Mongoose BigInt)</td><td>Nullable</td><td>Nomor telepon; tidak ada batas digit khusus pada validasi input supplier saat ini.</td></tr>
+        <tr><td>email</td><td>String</td><td>Maks. 100 karakter</td><td>Email supplier; huruf kecil, default string kosong.</td></tr>
+        <tr><td>evaluations</td><td>Array subdokumen tertanam</td><td>0..n evaluasi</td><td>Nilai supplier tersimpan langsung di dokumen alternatif, bukan collection terpisah.</td></tr>
+        <tr><td>evaluations[].criterion</td><td>ObjectId</td><td>12 byte</td><td>Wajib; referensi ke dokumen kriteria.</td></tr>
+        <tr><td>evaluations[].value</td><td>Number (BSON Double)</td><td>Nilai >= 0 di schema; input aktif harus > 0</td><td>Nilai numerik yang dipakai dalam perhitungan. Untuk enum, nilainya berasal dari skor opsi.</td></tr>
+        <tr><td>evaluations[].optionId</td><td>String</td><td>Nullable</td><td>ID opsi terpilih untuk kriteria enum; null untuk input numerik.</td></tr>
+        <tr><td>evaluations[].optionLabel</td><td>String</td><td>Nullable</td><td>Salinan label opsi terpilih; null untuk input numerik.</td></tr>
+      </tbody>
+    </table>
+    <p class="footnote">Schema alternatif tidak menggunakan timestamps otomatis dan tidak menggunakan versionKey.</p>
+  </section>
+
+  <section class="section">
+    <h2>d. Spesifikasi collection <em>perhitungan</em></h2>
+    <div class="metadata">
+      <p><strong>Nama collection:</strong> perhitungan</p>
+      <p><strong>Primary key MongoDB:</strong> _id (ObjectId).</p>
+      <p><strong>Fungsi:</strong> Menyimpan satu rekaman snapshot untuk setiap perhitungan TOPSIS, termasuk fingerprint input dan data yang diperlukan untuk memeriksa hasil terkini.</p>
+    </div>
+    <table>
+      <thead><tr><th>Nama Field</th><th>Tipe Data</th><th>Panjang / Batas</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td>_id</td><td>ObjectId</td><td>12 byte</td><td>Primary key; otomatis oleh MongoDB/Mongoose.</td></tr>
+        <tr><td>decisionModel</td><td>ObjectId</td><td>12 byte</td><td>Wajib dan diindeks; referensi ke penilaian yang dihitung.</td></tr>
+        <tr><td>calculatedBy</td><td>String</td><td>ID user</td><td>Wajib; ID pengguna yang menjalankan perhitungan.</td></tr>
+        <tr><td>inputFingerprint</td><td>String</td><td>SHA-256 (64 karakter)</td><td>Wajib; sidik jari gabungan kriteria dan input alternatif.</td></tr>
+        <tr><td>criteriaFingerprint</td><td>String</td><td>SHA-256 (64 karakter)</td><td>Wajib; sidik jari konfigurasi kriteria/perbandingan.</td></tr>
+        <tr><td>weights</td><td>Array subdokumen tertanam</td><td>0..n bobot</td><td>Bobot yang digunakan pada perhitungan.</td></tr>
+        <tr><td>weights[].criterion</td><td>String</td><td>ID kriteria</td><td>ID kriteria yang diberi bobot.</td></tr>
+        <tr><td>weights[].name</td><td>String</td><td>Tidak ditetapkan</td><td>Nama kriteria saat dihitung.</td></tr>
+        <tr><td>weights[].dPrime</td><td>Number</td><td>Opsional pada rekaman perhitungan</td><td>Nilai d-prime tersedia pada model bobot Fuzzy AHP; hasil TOPSIS dapat menyimpan bobot tanpa nilai ini.</td></tr>
+        <tr><td>weights[].weight</td><td>Number</td><td>0–1 secara perhitungan</td><td>Bobot kriteria yang digunakan dalam TOPSIS.</td></tr>
+        <tr><td>reportCriteria</td><td>Array subdokumen tertanam</td><td>0..n snapshot</td><td>Salinan informasi kriteria agar isi laporan tidak bergantung pada perubahan data terkini.</td></tr>
+        <tr><td>reportCriteria[]</td><td>String / Number</td><td>criterion, name, unit, type, weight</td><td>ID, nama, satuan, arah benefit/cost, dan bobot snapshot. Subfield tidak diwajibkan oleh schema.</td></tr>
+        <tr><td>reportAlternatives</td><td>Array subdokumen tertanam</td><td>0..n snapshot</td><td>Salinan supplier beserta evaluasi setiap kriteria pada saat dihitung.</td></tr>
+        <tr><td>reportAlternatives[]</td><td>String + evaluations[]</td><td>alternativeId, name</td><td>ID dan nama alternatif snapshot, serta array evaluations tertanam.</td></tr>
+        <tr><td>evaluations[] pada snapshot</td><td>String / Number</td><td>criterion, name, value, optionLabel</td><td>Salinan ID/nama kriteria, nilai supplier, dan label opsi (jika ada).</td></tr>
+        <tr><td>rankings</td><td>Array subdokumen tertanam</td><td>0..n hasil peringkat</td><td>Hasil urutan TOPSIS.</td></tr>
+        <tr><td>rankings[]</td><td>String / Number</td><td>alternative, alternativeId, supplier, supplierId, score, rank</td><td>Nama/ID alternatif, field kompatibilitas supplier/supplierId, skor preferensi, dan peringkat. supplier fields dapat tidak terisi pada hasil baru.</td></tr>
+        <tr><td>createdAt</td><td>Date</td><td>Timestamp</td><td>Waktu rekaman dibuat; default waktu saat penyimpanan.</td></tr>
+      </tbody>
+    </table>
+    <p class="footnote">Array subdokumen pada schema snapshot menggunakan _id: false. Model ini tidak mengaktifkan timestamps otomatis.</p>
+  </section>
+
+  <section class="section">
+    <h2>e. Spesifikasi collection <em>laporan</em></h2>
+    <div class="metadata">
+      <p><strong>Nama collection:</strong> laporan</p>
+      <p><strong>Primary key MongoDB:</strong> _id (ObjectId), sama dengan _id rekaman pasangannya di perhitungan.</p>
+      <p><strong>Fungsi:</strong> Menyimpan snapshot untuk riwayat dan detail Laporan Hasil SPK. Schema collection ini merupakan clone dari schema perhitungan.</p>
+    </div>
+    <table>
+      <thead><tr><th>Nama Field</th><th>Tipe Data</th><th>Panjang / Batas</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td>_id</td><td>ObjectId</td><td>12 byte</td><td>Primary key; dibuat dengan nilai yang sama dengan dokumen perhitungan asal.</td></tr>
+        <tr><td>decisionModel</td><td>ObjectId</td><td>12 byte</td><td>Wajib dan diindeks; referensi penilaian.</td></tr>
+        <tr><td>calculatedBy</td><td>String</td><td>ID user</td><td>Wajib; ID pengguna yang membuat snapshot perhitungan.</td></tr>
+        <tr><td>inputFingerprint</td><td>String</td><td>SHA-256 (64 karakter)</td><td>Wajib; sidik jari input kriteria dan alternatif yang dihitung.</td></tr>
+        <tr><td>criteriaFingerprint</td><td>String</td><td>SHA-256 (64 karakter)</td><td>Wajib; sidik jari konfigurasi kriteria pada saat perhitungan.</td></tr>
+        <tr><td>weights</td><td>Array subdokumen tertanam</td><td>0..n bobot</td><td>Salinan bobot kriteria yang digunakan; struktur sama dengan perhitungan.weights.</td></tr>
+        <tr><td>reportCriteria</td><td>Array subdokumen tertanam</td><td>0..n snapshot</td><td>Salinan data kriteria, satuan, arah, dan bobot pada saat dihitung.</td></tr>
+        <tr><td>reportAlternatives</td><td>Array subdokumen tertanam</td><td>0..n snapshot</td><td>Salinan alternatif dan evaluasi tiap kriteria pada saat dihitung.</td></tr>
+        <tr><td>rankings</td><td>Array subdokumen tertanam</td><td>0..n hasil peringkat</td><td>Nama/ID alternatif, skor preferensi TOPSIS, dan nomor peringkat.</td></tr>
+        <tr><td>createdAt</td><td>Date</td><td>Timestamp</td><td>Waktu snapshot dibuat; sama dengan waktu rekaman perhitungan yang disalin.</td></tr>
+      </tbody>
+    </table>
+    <p class="footnote">Field detail tersemat pada collection laporan memiliki nama dan tipe yang sama dengan collection perhitungan: bobot, reportCriteria, reportAlternatives, dan rankings beserta subfield-nya. Rekaman lama disalin dari perhitungan saat startup; sumber tidak dihapus. Perhitungan baru ditulis ke kedua collection.</p>
+  </section>
+  <div class="footer">Spesifikasi disusun dari schema Mongoose dan validasi backend aplikasi · MongoDB</div>
+</body>
+</html>

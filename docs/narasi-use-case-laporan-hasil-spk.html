@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Narasi Use Case UC-06 — Laporan Hasil SPK</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      color: #172033;
+      font-family: Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .pdf-page {
+      background: #fff;
+      height: 297mm;
+      overflow: hidden;
+      padding: 17mm 16mm 18mm;
+      position: relative;
+      width: 210mm;
+    }
+
+    h1 {
+      color: #172033;
+      font-size: 15pt;
+      margin: 0 0 4mm;
+      text-align: center;
+    }
+
+    .subtitle {
+      color: #566176;
+      font-size: 9pt;
+      margin: 0 0 7mm;
+      text-align: center;
+    }
+
+    h2 {
+      color: #172033;
+      font-size: 11pt;
+      margin: 6mm 0 2mm;
+    }
+
+    table {
+      border-collapse: collapse;
+      table-layout: fixed;
+      width: 100%;
+    }
+
+    th, td {
+      border: 1px solid #596579;
+      padding: 2.2mm 2.6mm;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .metadata th {
+      background: #edf1f6;
+      font-style: italic;
+      font-weight: 600;
+      width: 27%;
+    }
+
+    .events thead th {
+      background: #e7edf5;
+      text-align: center;
+    }
+
+    .events td { width: 50%; }
+
+    .events td p {
+      margin: 0;
+    }
+
+    .events td + td { border-left: 1px solid #596579; }
+
+    ol, ul {
+      margin: 1mm 0 0;
+      padding-left: 5mm;
+    }
+
+    li { margin: 0 0 1.2mm; }
+
+    .end-state th {
+      background: #edf1f6;
+      font-style: italic;
+      font-weight: 600;
+      width: 27%;
+    }
+
+    tr { break-inside: avoid; }
+
+    .footer {
+      border-top: 1px solid #c6ccd5;
+      color: #667085;
+      font-size: 8pt;
+      bottom: 8mm;
+      left: 16mm;
+      padding-top: 2mm;
+      position: absolute;
+      right: 16mm;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<main class="pdf-page">
+  <h1>Tabel Narasi Use Case Laporan Hasil SPK</h1>
+  <p class="subtitle">Use Case UC-06</p>
+
+  <table class="metadata">
+    <tbody>
+      <tr><th>Use Case Name</th><td>Laporan Hasil SPK</td></tr>
+      <tr><th>Use Case ID</th><td>UC-06</td></tr>
+      <tr><th>Actor</th><td>Manajer Pengadaan</td></tr>
+      <tr><th>Description</th><td>Manajer Pengadaan melihat riwayat perhitungan Seleksi Supplier, membuka detail hasil yang tersimpan, mengunduh laporan sebagai PDF atau CSV, dan menghapus rekaman perhitungan yang dipilih.</td></tr>
+      <tr><th>Pre Condition</th><td>Manajer Pengadaan sudah login melalui UC-02. Penilaian Seleksi Supplier tersedia. Riwayat dan detail hasil ditampilkan jika sudah ada rekaman perhitungan.</td></tr>
+      <tr><th>Trigger</th><td>Manajer Pengadaan klik menu "Laporan Hasil SPK".</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Typical Course of Event</h2>
+  <table class="events">
+    <thead>
+      <tr><th>Actor Action</th><th>System Response</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><p>1. Klik menu "Laporan Hasil SPK".</p></td>
+        <td><p>2. Menampilkan riwayat perhitungan Seleksi Supplier, meliputi waktu perhitungan, jumlah alternatif, jumlah kriteria, dan rekomendasi teratas.</p></td>
+      </tr>
+      <tr>
+        <td><p>3. Klik tombol "Lihat hasil perhitungan" pada rekaman yang dipilih.</p></td>
+        <td><p>4. Memuat dan menampilkan detail hasil berupa bobot Fuzzy AHP, nilai alternatif untuk setiap kriteria, dan peringkat TOPSIS.</p></td>
+      </tr>
+      <tr>
+        <td><p>5. Klik tombol "Unduh PDF".</p></td>
+        <td><p>6. Membuka dialog cetak browser agar laporan dapat dicetak atau disimpan sebagai PDF.</p></td>
+      </tr>
+      <tr>
+        <td><p>7. Klik tombol "Ekspor Excel (CSV)".</p></td>
+        <td><p>8. Mengunduh laporan dalam format CSV yang dapat dibuka di Excel.</p></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="footer">Dokumentasi Sistem Pendukung Keputusan Supplier · UC-06</p>
+</main>
+
+<main class="pdf-page">
+  <h2>Alternative Course</h2>
+  <ol>
+    <li>1a. Jika penilaian belum tersedia, sistem menampilkan informasi "Belum ada penilaian" dan bahwa laporan akan tersedia setelah penilaian dibuat dan perhitungan dijalankan.</li>
+    <li>2a. Jika belum ada riwayat perhitungan, sistem menampilkan informasi "Belum ada riwayat perhitungan" dan tombol "Buka Perhitungan SPK".</li>
+    <li>4a. Jika rekaman yang dipilih tidak ditemukan atau gagal dimuat, sistem menampilkan pesan kesalahan dan tombol untuk kembali ke riwayat.</li>
+    <li>4b. Jika detail nilai kriteria tidak tersimpan pada rekaman lama, sistem menampilkan peringkat yang tersedia dan informasi bahwa rincian nilai tiap kriteria tidak tersedia untuk perhitungan lama.</li>
+    <li>1b. Jika Manajer ingin menghapus rekaman, Manajer klik tombol "Hapus" pada rekaman yang dipilih.</li>
+    <li>2b. Sistem menampilkan dialog konfirmasi penghapusan.</li>
+    <li>3b. Jika Manajer memilih "Ya, hapus", sistem menghapus rekaman yang dipilih saja, memuat ulang riwayat, dan menampilkan pesan sukses.</li>
+    <li>3b.1. Jika Manajer memilih "Batal", sistem menutup dialog dan rekaman tidak dihapus.</li>
+  </ol>
+
+  <table class="end-state" style="margin-top: 5mm">
+    <tbody>
+      <tr><th>Conclusion</th><td>Manajer berhasil meninjau, mencetak atau mengekspor laporan hasil SPK, atau menghapus rekaman perhitungan yang dipilih.</td></tr>
+      <tr><th>Post Condition</th><td>Riwayat perhitungan dan snapshot tetap tersimpan, kecuali rekaman yang secara eksplisit dihapus. Rekaman perhitungan lainnya tidak berubah.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="footer">Dokumentasi Sistem Pendukung Keputusan Supplier · UC-06</p>
+</main>
+</body>
+</html>

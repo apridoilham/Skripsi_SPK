@@ -1,0 +1,33 @@
+@startuml Sequence_Diagram_Perhitungan_SPK
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 150
+skinparam responseMessageBelowArrow true
+
+actor "Manajer Pengadaan" as manajer
+boundary "perhitunganView" as perhitunganView
+control "perhitunganController" as perhitunganController
+entity "perhitunganModel" as perhitunganModel
+database "perhitungan" as perhitungan
+
+manajer -> perhitunganView : 1. Klik menu "Perhitungan SPK"
+activate perhitunganView
+perhitunganView --> manajer : 2. Menampilkan halaman perhitungan SPK
+manajer -> perhitunganView : 3. Klik tombol "Hitung Peringkat"
+perhitunganView -> perhitunganController : Mengirim permintaan perhitungan
+activate perhitunganController
+perhitunganController -> perhitunganController : 4. Memvalidasi bobot Fuzzy AHP terbaru,\njumlah kriteria dan supplier,\nserta kelengkapan nilai evaluasi
+perhitunganController -> perhitunganController : 5. Menghitung peringkat supplier\nmenggunakan TOPSIS
+perhitunganController -> perhitunganModel : 6. Menyimpan rekaman hasil perhitungan\nbeserta data yang diperlukan untuk laporan
+activate perhitunganModel
+perhitunganModel -> perhitungan : Menyimpan data
+activate perhitungan
+perhitungan --> perhitunganModel : Data tersimpan
+deactivate perhitungan
+perhitunganModel --> perhitunganController : Rekaman hasil perhitungan tersimpan
+deactivate perhitunganModel
+perhitunganController --> perhitunganView : 7. Menampilkan pesan sukses
+perhitunganView --> manajer : 8. Membuka detail hasil pada\nhalaman Laporan Hasil SPK.
+deactivate perhitunganController
+deactivate perhitunganView
+@enduml

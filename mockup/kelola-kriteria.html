@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kelola Kriteria · SPK Supplier</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-layout criteria-layout">
+    <aside class="sidebar">
+      <a class="side-brand" href="login.html"><span class="brand-box"></span><span>SPK Supplier</span></a>
+      <div class="profile-box"><span class="avatar-box"></span><span class="profile-copy"><span class="placeholder-line"></span><span class="placeholder-line short"></span></span></div>
+      <p class="nav-caption">MENU</p>
+      <nav class="navigation" aria-label="Menu Manajer Pengadaan">
+        <a class="nav-link active" href="kelola-kriteria.html"><span class="nav-icon"></span><span>Kelola Kriteria</span></a>
+        <a class="nav-link" href="perhitungan.html"><span class="nav-icon"></span><span>Perhitungan SPK</span></a>
+        <a class="nav-link" href="penentuan-supplier.html"><span class="nav-icon"></span><span>Penentuan Supplier</span></a>
+      </nav>
+      <div class="side-bottom"><a class="logout-link" href="login.html">□ &nbsp; Keluar</a></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><span class="topbar-title">Kelola Kriteria</span><span class="role-box" aria-label="Placeholder peran"></span></header>
+      <div class="content">
+        <div class="page-heading"><div><h1>Kelola Kriteria</h1><p>Atur kriteria penilaian dan tingkat kepentingannya.</p></div><button class="wire-button" type="button">＋ Tambah kriteria</button></div>
+
+        <section class="criteria-info">
+          <strong>Fuzzy AHP – TOPSIS</strong>
+          <p>Bobot dihitung dari perbandingan kriteria, kemudian digunakan untuk menentukan peringkat supplier.</p>
+        </section>
+
+        <section class="criteria-list-card">
+          <h2>Daftar kriteria <span class="criteria-count">[jumlah]</span></h2>
+          <div class="criteria-items">
+            <div class="criteria-item"><div class="criteria-copy"><span class="criteria-name-placeholder"></span><span class="criteria-detail-placeholder"></span></div><div class="row-actions"><span class="square-action"></span><span class="square-action"></span></div></div>
+            <div class="criteria-item"><div class="criteria-copy"><span class="criteria-name-placeholder"></span><span class="criteria-detail-placeholder"></span></div><div class="row-actions"><span class="square-action"></span><span class="square-action"></span></div></div>
+          </div>
+        </section>
+
+        <section class="criteria-pairwise-card">
+          <div class="criteria-pairwise-heading">
+            <div><h2>Perbandingan kriteria</h2><p>Bandingkan kepentingan kriteria pada setiap pasangan. Nilai sebaliknya dihitung otomatis sebagai resiprokal.</p></div>
+            <span>[jumlah soal] · Skala 1–9</span>
+          </div>
+          <div class="criteria-questions">
+            <div class="criteria-question"><span>1</span><i></i><select aria-label="Perbandingan soal 1"><option>[Pilih skala perbandingan]</option></select><b>vs.</b><i></i></div>
+            <div class="criteria-question"><span>2</span><i></i><select aria-label="Perbandingan soal 2"><option>[Pilih skala perbandingan]</option></select><b>vs.</b><i></i></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

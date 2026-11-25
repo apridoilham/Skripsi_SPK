@@ -1,0 +1,133 @@
+@startuml Sequence_Diagram_UC_03_Kelola_Kriteria
+title Sequence Diagram UC-03 — Kelola Data Kriteria
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 95
+skinparam responseMessageBelowArrow true
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 24
+skinparam BoxPadding 10
+
+actor "Manajer Pengadaan" as Aktor
+boundary "kriteriaView" as View
+control "kriteriaController" as Controller
+entity "kriteriaModel" as Model
+database "kriteria" as DB
+
+Aktor -> View : 1. Klik menu "Kelola Data Kriteria"
+activate View
+View --> Aktor : 2. Menampilkan halaman kriteria
+
+Aktor -> View : 3. Klik tombol "Tambah kriteria"
+View --> Aktor : 4. Menampilkan form tambah kriteria
+Aktor -> View : 5. Mengisi data kriteria
+Aktor -> View : 6. Klik tombol "Simpan"
+View -> Controller : 7. Memvalidasi input
+activate Controller
+alt Input valid
+    Controller -> Model : 8. Meneruskan data kriteria\nyang telah divalidasi
+    activate Model
+    Model -> DB : 9. Mencatat kriteria baru
+    activate DB
+    DB --> Model : 10. Mengonfirmasi\npenyimpanan kriteria
+    deactivate DB
+    Model --> Controller : 11. Mengembalikan data kriteria\nyang tersimpan
+    deactivate Model
+    Controller -> View : 12. Memuat daftar kriteria terbaru
+    View --> Aktor : 13. Menampilkan pesan sukses
+
+    Aktor -> View : 14. Mengisi perbandingan tingkat kepentingan 1–9
+    View -> Controller : 15. Mengirim pilihan perbandingan\nuntuk disimpan otomatis
+    Controller -> Model : 16. Meneruskan penilaian\npasangan kriteria
+    activate Model
+    Model -> DB : 17. Mencatat nilai perbandingan
+    activate DB
+    DB --> Model : 18. Mengonfirmasi pencatatan\nperbandingan
+    deactivate DB
+    Model --> Controller : 19. Mengembalikan hasil\npenyimpanan perbandingan
+    deactivate Model
+    Controller --> View : 20. Memberi tahu bahwa perbandingan\nberhasil disimpan
+    View --> Aktor : 21. Memperbarui preview matriks TFN\nsesuai perbandingan
+
+    Aktor -> View : 22. Klik tombol "Hitung bobot kriteria"
+    View -> Controller : 23. Meminta perhitungan bobot kriteria
+    Controller -> Model : 24. Meminta data kriteria\nbeserta perbandingannya
+    activate Model
+    Model -> DB : 25. Membaca kriteria dan\nnilai perbandingan tersimpan
+    activate DB
+    DB --> Model : 26. Mengembalikan kriteria\ndan nilai perbandingan
+    deactivate DB
+    Model --> Controller : 27. Menyediakan data untuk perhitungan bobot
+    deactivate Model
+    Controller --> View : 28. Mengirim hasil perhitungan\nbobot Fuzzy AHP
+    View --> Aktor : 29. Menampilkan preview hasil bobot Fuzzy AHP
+
+    Aktor -> View : 30. Klik tombol "Simpan bobot kriteria"
+    View -> Controller : 31. Mengirim permintaan penyimpanan bobot
+    Controller -> Model : 32. Meneruskan hasil bobot untuk disimpan
+    activate Model
+    Model -> DB : 33. Mencatat bobot Fuzzy AHP
+    activate DB
+    DB --> Model : 34. Mengonfirmasi penyimpanan bobot
+    deactivate DB
+    Model --> Controller : 35. Mengembalikan status\npenyimpanan bobot
+    deactivate Model
+    Controller --> View : 36. Memberi tahu bahwa bobot terbaru\ntelah tersimpan
+    View --> Aktor : 37. Menampilkan status bobot terbaru
+else Input tidak valid
+    Controller --> View : 38. Menampilkan pesan gagal
+    View --> Aktor : 39. Kembali ke langkah 4
+end
+deactivate Controller
+
+group Edit kriteria
+    Aktor -> View : 40. Klik tombol "Edit"
+    View --> Aktor : 41. Menampilkan form edit kriteria
+    Aktor -> View : 42. Mengubah data kriteria
+    Aktor -> View : 43. Klik tombol "Simpan Perubahan"
+    View -> Controller : 44. Memvalidasi input
+    activate Controller
+    alt Input valid
+        Controller -> Model : 45. Meneruskan perubahan kriteria\nyang telah divalidasi
+        activate Model
+        Model -> DB : 46. Memperbarui data kriteria
+        activate DB
+        DB --> Model : 47. Mengonfirmasi perubahan\ndata kriteria
+        deactivate DB
+        Model --> Controller : 48. Mengembalikan kriteria\nyang telah diperbarui
+        deactivate Model
+        Controller -> View : 49. Memuat daftar kriteria\nsetelah perubahan
+        View --> Aktor : 50. Menampilkan pesan sukses
+    else Input tidak valid
+        Controller --> View : 51. Menampilkan pesan gagal
+        View --> Aktor : 52. Kembali ke form\nedit kriteria
+    end
+    deactivate Controller
+end
+
+group Hapus kriteria
+    Aktor -> View : 53. Klik tombol "Hapus"
+    View --> Aktor : 54. Menampilkan dialog "Yakin Hapus?"
+    alt Aktor memilih konfirmasi "OK"
+        Aktor -> View : 55. Memilih konfirmasi "OK"
+        View -> Controller : 56. Meneruskan konfirmasi\npenghapusan kriteria
+        activate Controller
+        Controller -> Model : 57. Meminta penghapusan kriteria
+        activate Model
+        Model -> DB : 58. Menghapus kriteria\ndan data terkait
+        activate DB
+        DB --> Model : 59. Mengonfirmasi penghapusan data
+        deactivate DB
+        Model --> Controller : 60. Mengembalikan hasil penghapusan
+        deactivate Model
+        Controller --> View : 61. Memberi tahu bahwa kriteria\nberhasil dihapus
+        View --> Aktor : 62. Menampilkan pesan sukses
+        deactivate Controller
+    else Aktor memilih konfirmasi "Batal"
+        Aktor -> View : 63. Memilih konfirmasi "Batal"
+        View --> Aktor : 64. Kembali ke langkah 2
+    end
+end
+
+deactivate View
+@enduml

@@ -1,0 +1,352 @@
+@startuml Class_Diagram_SPK_Supplier
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+left to right direction
+
+actor "Semua Aktor" as ActorLogin
+actor "Admin" as ActorUser
+actor "Manajer Pengadaan" as ActorCriteria
+actor "Staf Pengadaan" as ActorAlternative
+actor "Manajer Pengadaan" as ActorCalculation
+actor "Manajer Pengadaan" as ActorReport
+
+class "loginView\n(client/src/loginView.jsx)" as LoginView <<boundary>>
+class "usersView\n(client/src/usersView.jsx)" as UsersView <<boundary>>
+class "kriteriaView\n(client/src/kriteriaView.jsx)" as KriteriaView <<boundary>>
+class "alternatifView\n(client/src/alternatifView.jsx)" as AlternatifView <<boundary>>
+class "perhitunganView\n(client/src/perhitunganView.jsx)" as PerhitunganView <<boundary>>
+class "laporanView\n(client/src/laporanView.jsx)" as LaporanView <<boundary>>
+
+class "authController\n(server/src/authController.js)" as AuthController <<controller>> {
+  + login() : POST /api/auth/login
+  + me() : GET /api/auth/me
+}
+
+class "usersController\n(server/src/usersController.js)" as UsersController <<controller>> {
+  + index() : GET /api/users
+  + store() : POST /api/users
+  + update() : PATCH /api/users/:id_users
+  + destroy() : DELETE /api/users/:id_users
+}
+
+class "kriteriaController\n(server/src/kriteriaController.js)" as KriteriaController <<controller>> {
+  + index() : GET /api/criteria
+  + weights() : GET /api/criteria/weights
+  + previewWeights() : POST /api/criteria/weights/preview
+  + storeWeights() : POST /api/criteria/weights
+  + store() : POST /api/criteria
+  + update() : PATCH /api/criteria/:id_kriteria
+  + savePairwise() : PUT /api/criteria/:id_kriteria/pairwise
+  + destroy() : DELETE /api/criteria/:id_kriteria
+}
+
+class "alternatifController\n(server/src/alternatifController.js)" as AlternatifController <<controller>> {
+  + index() : GET /api/alternatives
+  + store() : POST /api/alternatives
+  + update() : PUT /api/alternatives/:id
+  + destroy() : DELETE /api/alternatives/:id
+}
+
+class "perhitunganController\n(server/src/perhitunganController.js)" as PerhitunganController <<controller>> {
+  + store() : POST /api/calculations
+  + latest() : GET /api/calculations/latest
+  - calculationUsesCurrentInputs() : Boolean
+}
+
+class "laporanController\n(server/src/laporanController.js)" as LaporanController <<controller>> {
+  + index() : GET /api/reports
+  + show() : GET /api/reports/:id
+  + destroy() : DELETE /api/reports/:id
+}
+
+class "decisionModelRoutes\n(server/src/index.js)" as DecisionModelController <<controller>> {
+  + index() : GET /api/decision-models
+  + store() : POST /api/decision-models
+  + update() : PATCH /api/decision-models/:id
+  + destroy() : DELETE /api/decision-models/:id
+}
+
+class "usersModel\n(server/src/usersModel.js)" as UsersModel <<model>> {
+  + schema : usersSchema
+  + collection : users
+}
+
+class "kriteriaModel\n(server/src/kriteriaModel.js)" as KriteriaModel <<model>> {
+  + schema : kriteriaSchema
+  + collection : kriteria
+}
+
+class "alternatifModel\n(server/src/alternatifModel.js)" as AlternatifModel <<model>> {
+  + schema : alternatifSchema
+  + collection : alternatif
+}
+
+class "perhitunganModel\n(server/src/perhitunganModel.js)" as PerhitunganModel <<model>> {
+  + schema : perhitunganSchema
+  + collection : perhitungan
+}
+
+class "laporanModel\n(server/src/laporanModel.js)" as LaporanModel <<model>> {
+  + schema : clone(perhitunganSchema)
+  + collection : laporan
+}
+
+class "DecisionModel\n(server/src/supportingModels.js)" as DecisionModel <<model>> {
+  + schema : decisionModelSchema
+  + collection : decisionmodels
+}
+
+class "CriterionWeight\n(server/src/supportingModels.js)" as CriterionWeightModel <<model>> {
+  + schema : criterionWeightSchema
+  + collection : criterionweights
+}
+
+note right of UsersModel
+  Mongoose schema untuk collection users.
+  ID yang dipakai aplikasi (id_users)
+  adalah virtual dari _id, bukan field tersimpan.
+end note
+
+note right of KriteriaModel
+  Mongoose schema untuk collection kriteria.
+  JSON publik menampilkan id_kriteria
+  dan menyembunyikan _id.
+end note
+
+note right of AlternatifModel
+  Mongoose schema untuk collection alternatif.
+  Evaluasi setiap kriteria tersimpan
+  sebagai array di dokumen alternatif.
+end note
+
+note right of PerhitunganModel
+  Mongoose schema untuk collection perhitungan.
+  Satu dokumen adalah snapshot hasil
+  perhitungan beserta fingerprint input.
+end note
+
+note right of LaporanModel
+  Menggunakan clone schema perhitunganModel
+  dan collection MongoDB laporan.
+  Snapshot lama disalin saat startup.
+end note
+
+entity "users" as TableUsers {
+  + _id : String {PK, U01, U02, ...}
+  --
+  username : String {Unique}
+  nama_lengkap : String
+  email : String {Unique}
+  no_hp : BigInt [nullable]
+  password : String [hash]
+  role : Admin | Manajer Pengadaan | Staf Pengadaan
+}
+
+entity "kriteria" as TableKriteria {
+  + _id : ObjectId {PK}
+  --
+  id_kriteria : ObjectId {Unique, default = _id}
+  decisionModel : ObjectId
+  name : String
+  unit : String
+  type : benefit | cost
+  inputType : numeric | enum
+  options : Option[]
+  pairwise : Pairwise[]
+  createdAt : Date
+  updatedAt : Date
+}
+
+entity "alternatif" as TableAlternatif {
+  + _id : String {PK, UUID}
+  --
+  id_suppliers : String {Unique, UUID}
+  displayId : String {A01, A02, ...}
+  decisionModel : ObjectId
+  nama_supplier : String
+  alamat : String
+  no_telepon : BigInt [nullable]
+  email : String
+  evaluations : Evaluation[]
+}
+
+entity "perhitungan" as TablePerhitungan {
+  + _id : ObjectId {PK}
+  --
+  decisionModel : ObjectId
+  calculatedBy : String (User ID)
+  inputFingerprint : String
+  criteriaFingerprint : String
+  weights : Weight[]
+  reportCriteria : CriterionSnapshot[]
+  reportAlternatives : AlternativeSnapshot[]
+  rankings : Ranking[]
+  createdAt : Date
+}
+
+entity "laporan" as TableLaporan {
+  + _id : ObjectId {PK, sama dengan perhitungan}
+  --
+  decisionModel : ObjectId
+  calculatedBy : String (User ID)
+  inputFingerprint : String
+  criteriaFingerprint : String
+  weights : Weight[]
+  reportCriteria : CriterionSnapshot[]
+  reportAlternatives : AlternativeSnapshot[]
+  rankings : Ranking[]
+  createdAt : Date
+}
+
+entity "decisionmodels" as TableDecisionModels {
+  + _id : ObjectId {PK}
+  --
+  name : String
+  objectName : String
+  createdBy : String (User ID)
+  createdAt : Date
+  updatedAt : Date
+}
+
+entity "criterionweights" as TableCriterionWeights {
+  + _id : String {PK, ID penilaian}
+  --
+  decisionModel : ObjectId
+  criteriaFingerprint : String
+  weights : Weight[]
+  calculatedBy : String (User ID)
+  calculatedAt : Date
+}
+
+class "Option\n(embedded)" as Option {
+  + id : String
+  + label : String
+  + score : Number
+}
+
+class "Pairwise\n(embedded)" as Pairwise {
+  + criterion : ObjectId
+  + judgment : Number (1–9)
+}
+
+class "Evaluation\n(embedded)" as Evaluation {
+  + criterion : ObjectId
+  + value : Number
+  + optionId : String [nullable]
+  + optionLabel : String [nullable]
+}
+
+class "Weight\n(embedded)" as Weight {
+  + criterion : String
+  + name : String
+  + dPrime : Number
+  + weight : Number
+}
+
+class "CriterionSnapshot\n(embedded)" as CriterionSnapshot {
+  + criterion : String
+  + name : String
+  + unit : String
+  + type : String
+  + weight : Number
+}
+
+class "AlternativeSnapshot\n(embedded)" as AlternativeSnapshot {
+  + alternativeId : String
+  + name : String
+  + evaluations : EvaluationSnapshot[]
+}
+
+class "EvaluationSnapshot\n(embedded)" as EvaluationSnapshot {
+  + criterion : String
+  + name : String
+  + value : Number
+  + optionLabel : String
+}
+
+class "Ranking\n(embedded)" as Ranking {
+  + alternative : String
+  + alternativeId : String
+  + supplier : String
+  + supplierId : String
+  + score : Number
+  + rank : Number
+}
+
+ActorLogin --> LoginView
+LoginView --> AuthController
+AuthController --> UsersModel
+UsersModel --> TableUsers
+
+ActorUser --> UsersView
+UsersView --> UsersController
+UsersController --> UsersModel
+
+ActorCriteria --> KriteriaView
+KriteriaView --> KriteriaController
+KriteriaView --> DecisionModelController
+KriteriaController --> KriteriaModel
+KriteriaController --> CriterionWeightModel
+KriteriaController --> AlternatifModel
+DecisionModelController --> DecisionModel
+KriteriaModel --> TableKriteria
+CriterionWeightModel --> TableCriterionWeights
+DecisionModel --> TableDecisionModels
+
+ActorAlternative --> AlternatifView
+AlternatifView --> AlternatifController
+AlternatifController --> AlternatifModel
+AlternatifModel --> TableAlternatif
+
+ActorCalculation --> PerhitunganView
+PerhitunganView --> PerhitunganController
+PerhitunganController --> KriteriaModel
+PerhitunganController --> AlternatifModel
+PerhitunganController --> CriterionWeightModel
+PerhitunganController --> PerhitunganModel
+PerhitunganController --> LaporanModel
+PerhitunganModel --> TablePerhitungan
+LaporanModel --> TableLaporan
+
+ActorReport --> LaporanView
+LaporanView --> LaporanController
+LaporanController --> LaporanModel
+LaporanController --> PerhitunganModel
+
+TableKriteria ..> Option
+TableKriteria ..> Pairwise
+TableAlternatif ..> Evaluation
+TablePerhitungan ..> Weight
+TablePerhitungan ..> CriterionSnapshot
+TablePerhitungan ..> AlternativeSnapshot
+TablePerhitungan ..> Ranking
+TableLaporan ..> Weight
+TableLaporan ..> CriterionSnapshot
+TableLaporan ..> AlternativeSnapshot
+TableLaporan ..> Ranking
+AlternativeSnapshot ..> EvaluationSnapshot
+TableCriterionWeights ..> Weight
+
+note bottom of TableUsers
+  password disimpan sebagai hash bcrypt.
+  Collection users tidak menggunakan timestamps.
+end note
+
+note bottom of TableAlternatif
+  _id dan id_suppliers menyimpan UUID yang sama.
+  displayId adalah ID berurutan yang ditampilkan.
+end note
+
+note bottom of PerhitunganController
+  Perhitungan baru menulis snapshot ke perhitungan
+  dan laporan. Jika simpan laporan gagal,
+  rekaman perhitungan dicoba dibatalkan.
+end note
+
+note bottom of LaporanController
+  Penghapusan laporan juga menghapus dokumen
+  perhitungan dengan _id dan decisionModel sama.
+end note
+@enduml
