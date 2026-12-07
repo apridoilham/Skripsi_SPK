@@ -79,8 +79,12 @@ export function calculateRanking(criteria, alternatives, savedWeights) {
   const denominators = criteria.map((_, column) =>
     Math.sqrt(values.reduce((sum, row) => sum + row[column] ** 2, 0))
   );
-  const weighted = values.map((row) => row.map((value, column) =>
-    value / denominators[column] * weights[column]
+  const weightsForCalculation = weights.map((weight) => Math.round(weight * 1000) / 1000);
+  const normalized = values.map((row) => row.map((value, column) =>
+    Math.round((value / denominators[column]) * 1000) / 1000
+  ));
+  const weighted = normalized.map((row) => row.map((value, column) =>
+    Math.round((value * weightsForCalculation[column]) * 1000) / 1000
   ));
   const idealBest = criteria.map((criterion, column) => {
     const columnValues = weighted.map((row) => row[column]);
@@ -97,11 +101,13 @@ export function calculateRanking(criteria, alternatives, savedWeights) {
     const distanceWorst = Math.sqrt(weighted[index].reduce((sum, value, column) =>
       sum + (value - idealWorst[column]) ** 2, 0
     ));
-    const totalDistance = distanceBest + distanceWorst;
+    const distanceBestRounded = Math.round(distanceBest * 1000) / 1000;
+    const distanceWorstRounded = Math.round(distanceWorst * 1000) / 1000;
+    const totalDistance = distanceBestRounded + distanceWorstRounded;
     return {
       alternative: alternative.name || alternative.nama_supplier || alternative.companyName,
       alternativeId: alternative._id,
-      score: totalDistance === 0 ? 0.5 : distanceWorst / totalDistance
+      score: Math.round((totalDistance === 0 ? 0.5 : distanceWorstRounded / totalDistance) * 1000) / 1000
     };
   }).sort((a, b) => b.score - a.score)
     .map((item, index) => ({ ...item, rank: index + 1 }));

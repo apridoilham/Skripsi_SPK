@@ -8,6 +8,11 @@ function evaluationCriterionId(evaluation) {
   return criterion ?? "";
 }
 
+function formatCriterionScore(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? (Number.isInteger(number) ? String(number) : number.toFixed(3)) : "0";
+}
+
 export function alternatifView({
   data, selectedModel, loadPage, notify, confirmAction,
   reload, setModal, request, PageHeading, EmptyState, Pagination
@@ -59,7 +64,7 @@ export function alternatifView({
                 const evaluation = alternative.evaluations.find((entry) =>
                   String(evaluationCriterionId(entry)) === String(criterion.id_kriteria)
                 );
-                return <td key={criterion.id_kriteria}>{evaluation ? (evaluation.optionLabel ? `${evaluation.optionLabel} (${evaluation.value.toFixed(3)})` : evaluation.value) : "—"}</td>;
+                return <td key={criterion.id_kriteria}>{evaluation ? (evaluation.optionLabel ? `${evaluation.optionLabel} (${formatCriterionScore(evaluation.value)})` : evaluation.value) : "—"}</td>;
               })}
               <td><div className="action-buttons">
                 <button className="row-action user-action edit-action" aria-label={`Edit ${alternative.name}`} onClick={() => setModal({ type: "alternative", item: alternative })}><Pencil size={14} /> Edit</button>

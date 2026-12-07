@@ -3,6 +3,60 @@ import {
   Activity, Award, ChevronLeft, Download, Eye, Trash2
 } from "lucide-react";
 
+function formatTopsisScore(value) {
+  return Number.isFinite(value) ? value.toFixed(3) : "0.000";
+}
+
+function roundThree(value) {
+  return Math.round((Number(value) || 0) * 1000) / 1000;
+}
+
+function calculateTopsisDetails(selectedReport) {
+  const criteria = selectedReport?.reportCriteria || [];
+  const alternatives = selectedReport?.reportAlternatives || [];
+  if (!criteria.length || !alternatives.length) return null;
+
+  const weights = criteria.map((criterion) => roundThree(criterion.weight
+    ?? selectedReport.weights?.find((item) => item.criterion?.toString() === criterion.criterion?.toString())?.weight
+    ?? 0));
+
+  const matrix = alternatives.map((alternative) => criteria.map((criterion) => {
+    const evaluation = alternative.evaluations?.find((item) => item.criterion === criterion.criterion);
+    return Number(evaluation?.value) || 0;
+  }));
+
+  const denominators = criteria.map((_, column) => Math.sqrt(
+    matrix.reduce((sum, row) => sum + (Number(row[column]) || 0) ** 2, 0)
+  ));
+  const normalized = matrix.map((row) => row.map((value, column) =>
+    roundThree(denominators[column] ? value / denominators[column] : 0)
+  ));
+  const weighted = normalized.map((row) => row.map((value, column) => roundThree(value * (weights[column] || 0))));
+  const idealBest = criteria.map((criterion, column) => {
+    const values = weighted.map((row) => row[column]);
+    return criterion.type === "benefit" ? Math.max(...values) : Math.min(...values);
+  });
+  const idealWorst = criteria.map((criterion, column) => {
+    const values = weighted.map((row) => row[column]);
+    return criterion.type === "benefit" ? Math.min(...values) : Math.max(...values);
+  });
+  const distances = alternatives.map((alternative, index) => {
+    const distanceBest = Math.sqrt(weighted[index].reduce((sum, value, column) =>
+      sum + (value - idealBest[column]) ** 2, 0
+    ));
+    const distanceWorst = Math.sqrt(weighted[index].reduce((sum, value, column) =>
+      sum + (value - idealWorst[column]) ** 2, 0
+    ));
+    const distanceBestRounded = roundThree(distanceBest);
+    const distanceWorstRounded = roundThree(distanceWorst);
+    const totalDistance = distanceBestRounded + distanceWorstRounded;
+    const preference = roundThree(totalDistance === 0 ? 0.5 : distanceWorstRounded / totalDistance);
+    return { alternativeId: alternative.alternativeId, name: alternative.name, distanceBest: distanceBestRounded, distanceWorst: distanceWorstRounded, preference };
+  });
+
+  return { criteria, alternatives, weights, normalized, weighted, idealBest, idealWorst, distances };
+}
+
 export function laporanView({
   page,
   history,
@@ -40,6 +94,18 @@ export function laporanView({
     return () => { active = false; };
   }, [page, calculationId, onSelectReport, notify]);
 
+  const topsisDetails = selectedReport ? calculateTopsisDetails(selectedReport) : null;
+  const topsisRankings = topsisDetails
+    ? [...topsisDetails.distances]
+        .sort((a, b) => b.preference - a.preference)
+        .map((item, index) => ({
+          alternativeId: item.alternativeId,
+          alternative: item.name,
+          score: item.preference,
+          rank: index + 1
+        }))
+    : selectedReport?.rankings || [];
+
   function downloadCsv() {
     if (!selectedReport?.rankings?.length) return;
     const quote = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
@@ -56,9 +122,9 @@ export function laporanView({
       ...(criteria.length
         ? criteria.map((criterion) => {
             const weightVal = criterion.weight || selectedReport.weights?.find((w) => (w.criterion?.toString() === criterion.criterion?.toString()) || w.name === criterion.name)?.weight || 0;
-            return [criterion.name, criterion.type, weightVal, `${(weightVal * 100).toFixed(2)}%`];
+            return [criterion.name, criterion.type, formatTopsisScore(weightVal), formatTopsisScore(weightVal)];
           })
-        : selectedReport.weights.map((weight) => [weight.name, "", weight.weight, `${(weight.weight * 100).toFixed(2)}%`])),
+        : selectedReport.weights.map((weight) => [weight.name, "", formatTopsisScore(weight.weight), formatTopsisScore(weight.weight)])),
       [],
       ["Matriks Nilai Alternatif"],
       ["Peringkat", "Nama Alternatif", ...criteria.map((criterion) => criterion.name), "Skor TOPSIS"],
@@ -68,12 +134,13 @@ export function laporanView({
           const evaluation = alternative?.evaluations.find((entry) => entry.criterion === criterion.criterion);
           return evaluation ? `${evaluation.optionLabel ? `${evaluation.optionLabel} · ` : ""}${evaluation.value}` : "";
         });
-        return [ranking.rank, ranking.alternative, ...values, `${(ranking.score * 100).toFixed(2)}%`];
+        const preference = topsisRankings.find((item) => item.alternativeId === ranking.alternativeId)?.score ?? ranking.score;
+        return [ranking.rank, ranking.alternative, ...values, formatTopsisScore(preference)];
       }),
       [],
       ["Hasil Peringkat"],
       ["Peringkat", "Nama Alternatif", "Skor TOPSIS"],
-      ...selectedReport.rankings.map((ranking) => [ranking.rank, ranking.alternative, `${(ranking.score * 100).toFixed(2)}%`])
+      ...topsisRankings.map((ranking) => [ranking.rank, ranking.alternative, formatTopsisScore(ranking.score)])
     ];
     const csv = `\uFEFF${rows.map((row) => row.map(quote).join(",")).join("\r\n")}`;
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -111,14 +178,101 @@ export function laporanView({
       <section className="panel report-summary">
         <div><small>TANGGAL PERHITUNGAN (WIB)</small><strong>{formatWibDateTime(selectedReport.createdAt, { dateStyle: "long", timeStyle: "short" })}</strong></div>
         <div><small>JUMLAH ALTERNATIF</small><strong>{selectedReport.rankings.length}</strong></div>
-        <div><small>REKOMENDASI TERATAS</small><strong>{selectedReport.rankings[0].alternative}</strong></div>
+        <div><small>REKOMENDASI TERATAS</small><strong>{topsisRankings[0]?.alternative || selectedReport.rankings[0].alternative}</strong></div>
       </section>
-      <section className="panel report-section"><div className="panel-heading"><h2>Bobot kriteria Fuzzy AHP</h2></div><div className="table-scroll"><table className="data-table"><thead><tr><th>KRITERIA</th><th>ARAH</th><th>BOBOT</th><th>PERSENTASE</th></tr></thead><tbody>{(selectedReport.reportCriteria?.length ? selectedReport.reportCriteria : selectedReport.weights).map((criterion) => {
+      <section className="panel report-section"><div className="panel-heading"><h2>Bobot kriteria Fuzzy AHP</h2></div><div className="table-scroll"><table className="data-table"><thead><tr><th>KRITERIA</th><th>ARAH</th><th>NILAI BOBOT</th></tr></thead><tbody>{(selectedReport.reportCriteria?.length ? selectedReport.reportCriteria : selectedReport.weights).map((criterion) => {
         const weightVal = criterion.weight || selectedReport.weights?.find((w) => (w.criterion?.toString() === criterion.criterion?.toString()) || w.name === criterion.name)?.weight || 0;
-        return <tr key={criterion.criterion}><td>{criterion.name}</td><td>{criterion.type === "benefit" ? "Benefit" : criterion.type === "cost" ? "Cost" : "—"}</td><td>{weightVal.toFixed(6)}</td><td>{(weightVal * 100).toFixed(2)}%</td></tr>;
+        return <tr key={criterion.criterion}><td>{criterion.name}</td><td>{criterion.type === "benefit" ? "Benefit" : criterion.type === "cost" ? "Cost" : "—"}</td><td>{formatTopsisScore(weightVal)}</td></tr>;
       })}</tbody></table></div></section>
-      <section className="panel report-section"><div className="panel-heading"><h2>Nilai setiap alternatif berdasarkan kriteria</h2></div>{selectedReport.reportAlternatives?.length ? <div className="table-scroll"><table className="data-table"><thead><tr><th>PERINGKAT</th><th>NAMA ALTERNATIF</th>{selectedReport.reportCriteria.map((criterion) => <th key={criterion.criterion}>{criterion.name}</th>)}<th>SKOR TOPSIS</th></tr></thead><tbody>{selectedReport.rankings.map((ranking) => { const alternative = selectedReport.reportAlternatives.find((entry) => entry.alternativeId === ranking.alternativeId); return <tr key={ranking.alternativeId}><td>{ranking.rank}</td><td>{ranking.alternative}</td>{selectedReport.reportCriteria.map((criterion) => { const evaluation = alternative?.evaluations.find((entry) => entry.criterion === criterion.criterion); return <td key={criterion.criterion}>{evaluation ? `${evaluation.optionLabel ? `${evaluation.optionLabel} · ` : ""}${evaluation.value}${criterion.unit ? ` ${criterion.unit}` : ""}` : "—"}</td>; })}<td>{(ranking.score * 100).toFixed(2)}%</td></tr>; })}</tbody></table></div> : <div className="inline-empty report-legacy-note">Rincian nilai tiap kriteria tidak tersedia untuk perhitungan lama.</div>}</section>
-      <section className="panel report-section"><div className="panel-heading"><h2>Peringkat alternatif</h2></div><RankingTable rankings={selectedReport.rankings} labels={{ singular: "Alternatif" }} /></section>
+      <section className="panel report-section">
+        <div className="panel-heading">
+          <h2>Nilai setiap alternatif berdasarkan kriteria</h2>
+          <span>{selectedReport.reportCriteria.length} kriteria</span>
+        </div>
+        {selectedReport.reportAlternatives?.length ? (
+          <div className="table-scroll">
+            <table className="data-table matrix-table">
+              <thead>
+                <tr>
+                  <th className="matrix-rank">RANK</th>
+                  <th className="matrix-alternative">ALTERNATIF</th>
+                  {selectedReport.reportCriteria.map((criterion) => (
+                    <th key={criterion.criterion}>
+                      <span>{criterion.name}</span>
+                      {criterion.unit && <small>{criterion.unit}</small>}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {selectedReport.rankings.map((ranking) => {
+                  const alternative = selectedReport.reportAlternatives.find((entry) => entry.alternativeId === ranking.alternativeId);
+                  return (
+                    <tr key={ranking.alternativeId}>
+                      <td className="matrix-rank"><span className="rank-badge">{ranking.rank}</span></td>
+                      <td className="matrix-alternative"><strong>{ranking.alternative}</strong></td>
+                      {selectedReport.reportCriteria.map((criterion) => {
+                        const evaluation = alternative?.evaluations.find((entry) => entry.criterion === criterion.criterion);
+                        return (
+                          <td key={criterion.criterion}>
+                            {evaluation ? (
+                              <div className="matrix-value">
+                                {evaluation.optionLabel && <strong>{evaluation.optionLabel}</strong>}
+                                {evaluation.optionLabel
+                                  ? <small>Nilai {evaluation.value}</small>
+                                  : <strong>{evaluation.value}</strong>}
+                              </div>
+                            ) : <span className="matrix-empty">—</span>}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : <div className="inline-empty report-legacy-note">Rincian nilai tiap kriteria tidak tersedia untuk perhitungan lama.</div>}
+      </section>
+      {topsisDetails && <>
+        <section className="panel report-section">
+          <div className="panel-heading"><h2>Matriks keputusan ternormalisasi (R)</h2></div>
+          <div className="table-scroll"><table className="data-table topsis-table">
+            <thead><tr><th>ALTERNATIF</th>{topsisDetails.criteria.map((criterion) => <th key={criterion.criterion}>{criterion.name}</th>)}</tr></thead>
+            <tbody>{topsisDetails.alternatives.map((alternative, rowIndex) => (
+              <tr key={alternative.alternativeId}><td><strong>{alternative.name}</strong></td>{topsisDetails.normalized[rowIndex].map((value, column) => <td key={topsisDetails.criteria[column].criterion}>{formatTopsisScore(value)}</td>)}</tr>
+            ))}</tbody>
+          </table></div>
+        </section>
+        <section className="panel report-section">
+          <div className="panel-heading"><h2>Matriks ternormalisasi terbobot (Y)</h2></div>
+          <div className="table-scroll"><table className="data-table topsis-table">
+            <thead><tr><th>ALTERNATIF</th>{topsisDetails.criteria.map((criterion) => <th key={criterion.criterion}>{criterion.name}</th>)}</tr></thead>
+            <tbody>{topsisDetails.alternatives.map((alternative, rowIndex) => (
+              <tr key={alternative.alternativeId}><td><strong>{alternative.name}</strong></td>{topsisDetails.weighted[rowIndex].map((value, column) => <td key={topsisDetails.criteria[column].criterion}>{formatTopsisScore(value)}</td>)}</tr>
+            ))}</tbody>
+          </table></div>
+        </section>
+        <section className="panel report-section">
+          <div className="panel-heading"><h2>Solusi ideal positif dan negatif</h2></div>
+          <div className="table-scroll"><table className="data-table topsis-table">
+            <thead><tr><th>KRITERIA</th><th>ARAH</th><th>A+ IDEAL POSITIF</th><th>A- IDEAL NEGATIF</th></tr></thead>
+            <tbody>{topsisDetails.criteria.map((criterion, column) => (
+              <tr key={criterion.criterion}><td>{criterion.name}</td><td>{criterion.type === "benefit" ? "Benefit" : "Cost"}</td><td>{formatTopsisScore(topsisDetails.idealBest[column])}</td><td>{formatTopsisScore(topsisDetails.idealWorst[column])}</td></tr>
+            ))}</tbody>
+          </table></div>
+        </section>
+        <section className="panel report-section">
+          <div className="panel-heading"><h2>Jarak ke solusi ideal dan nilai preferensi</h2></div>
+          <div className="table-scroll"><table className="data-table topsis-table">
+            <thead><tr><th>ALTERNATIF</th><th>D+ IDEAL POSITIF</th><th>D- IDEAL NEGATIF</th><th>NILAI PREFERENSI (V)</th></tr></thead>
+            <tbody>{topsisDetails.distances.map((item) => (
+              <tr key={item.alternativeId}><td><strong>{item.name}</strong></td><td>{formatTopsisScore(item.distanceBest)}</td><td>{formatTopsisScore(item.distanceWorst)}</td><td><strong>{formatTopsisScore(item.preference)}</strong></td></tr>
+            ))}</tbody>
+          </table></div>
+        </section>
+      </>}
+      <section className="panel report-section"><div className="panel-heading"><h2>Peringkat alternatif</h2></div><RankingTable rankings={topsisRankings} labels={{ singular: "Alternatif" }} /></section>
     </> : !loadingReport && <section className="panel"><EmptyState icon={Award} title="Hasil perhitungan tidak tersedia" body="Kembali ke riwayat dan pilih perhitungan yang tersedia." action={<button className="button secondary small-button" onClick={onBack}><ChevronLeft size={15} /> Kembali ke riwayat</button>} /></section>}
   </>;
 }

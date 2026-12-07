@@ -115,6 +115,20 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .report-context span { color: var(--muted); font-size: 13px; }
 .report-section { margin-top: 14px; padding: 0; overflow: hidden; }
 .report-section .panel-heading { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.matrix-table { min-width: 1180px; table-layout: fixed; }
+.matrix-table th,.matrix-table td { text-align: center; vertical-align: middle; }
+.matrix-table th { padding: 12px 8px; line-height: 1.25; }
+.matrix-table th small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.matrix-table td { height: 66px; padding: 10px 8px; }
+.matrix-table .matrix-rank { width: 72px; color: var(--muted); text-align: center; }
+.matrix-table .matrix-alternative { width: 170px; color: var(--ink); text-align: left; }
+.matrix-table .matrix-score { width: 110px; }
+.rank-badge { color: var(--ink); font-weight: 700; }
+.score-badge { color: var(--ink); font-weight: 700; }
+.matrix-value { display: grid; gap: 3px; justify-items: center; }
+.matrix-value strong { font-size: 13px; }
+.matrix-value small { color: var(--muted); font-size: 11px; }
+.matrix-empty { color: #98a2ad; }
 .criterion-cards { display: grid; }
 .criterion-card { display: flex; min-height: 50px; align-items: center; gap: 8px; border-top: 1px solid #e8ebef; }
 .criterion-main { flex: 1; }
