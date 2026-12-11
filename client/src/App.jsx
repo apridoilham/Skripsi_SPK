@@ -12,7 +12,8 @@ import { alternatifView as AlternatifView } from "./alternatifView.jsx";
 import { perhitunganView as PerhitunganView } from "./perhitunganView.jsx";
 import { laporanView as LaporanView } from "./laporanView.jsx";
 
-const API = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:4000/api`;
+const API = import.meta.env.VITE_API_URL
+  || (import.meta.env.PROD ? "/api" : `${window.location.protocol}//${window.location.hostname}:4000/api`);
 const roleHome = { Admin: "users", "Staf Pengadaan": "alternatives", "Manajer Pengadaan": "criteria" };
 function evaluationCriterionId(evaluation) {
   const criterion = evaluation.criterion;

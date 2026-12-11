@@ -62,9 +62,20 @@ function isDevelopmentOrigin(origin) {
     || (first === 172 && second >= 16 && second <= 31)
     || (first === 192 && second === 168);
 }
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  if (allowedOrigins.has(origin)) return true;
+  if (isDevelopmentOrigin(origin)) return true;
+  try {
+    return process.env.NODE_ENV === "production"
+      && new URL(origin).hostname.endsWith(".vercel.app");
+  } catch {
+    return false;
+  }
+}
 app.use(cors({
   origin(origin, callback) {
-    callback(null, !origin || allowedOrigins.has(origin) || isDevelopmentOrigin(origin));
+    callback(null, isAllowedOrigin(origin));
   }
 }));
 app.use(express.json({ limit: "1mb" }));
@@ -879,14 +890,36 @@ async function migrateAlternativesCollection() {
   if (collectionNames.has("suppliers")) await db.collection("suppliers").drop();
 }
 
-await mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/spk_supplier");
-await migrateKriteriaCollection();
-await migrateKriteriaIdentifiers();
-await migrateUsersCollection();
-await migrateAlternativesCollection();
-await seedDemoData();
-await migrateDecisionModels();
-await migrateAlternativeDisplayIds();
-await migratePerhitunganCollection();
-await migrateLaporanCollection();
-app.listen(port, () => console.log(`SPK Supplier API berjalan pada http://localhost:${port}`));
+let initializationPromise;
+
+export async function initializeApp() {
+  if (!initializationPromise) {
+    initializationPromise = (async () => {
+      if (mongoose.connection.readyState === 0) {
+        await mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/spk_supplier");
+      }
+      await migrateKriteriaCollection();
+      await migrateKriteriaIdentifiers();
+      await migrateUsersCollection();
+      await migrateAlternativesCollection();
+      await seedDemoData();
+      await migrateDecisionModels();
+      await migrateAlternativeDisplayIds();
+      await migratePerhitunganCollection();
+      await migrateLaporanCollection();
+    })();
+  }
+  await initializationPromise;
+  return app;
+}
+
+export { app };
+
+if (!process.env.VERCEL) {
+  initializeApp()
+    .then(() => app.listen(port, () => console.log(`SPK Supplier API berjalan pada http://localhost:${port}`)))
+    .catch((error) => {
+      console.error("Gagal memulai SPK Supplier API:", error);
+      process.exitCode = 1;
+    });
+}

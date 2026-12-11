@@ -3,3 +3,5 @@ client/dist/
 server/.env
 .DS_Store
 npm-debug.log*
+.vercel
+.env*
