@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateFuzzyAHPWeights, calculateRanking, fuzzyScale } from "../src/decision.js";
+import { calculateFuzzyAHPWeights, calculateFuzzyAHPDetails, calculateRanking, fuzzyScale } from "../src/decision.js";
 import { alternatifModel } from "../src/alternatifModel.js";
 import { Criterion, kriteriaModel } from "../src/kriteriaModel.js";
 import { usersModel as userModel } from "../src/usersModel.js";
@@ -31,6 +31,27 @@ test("Fuzzy AHP returns d-prime values and normalized priority weights", () => {
   const result = calculateFuzzyAHPWeights(criteria);
   assert.ok(result.every((item) => item.dPrime >= 0 && item.dPrime <= 1));
   assert.ok(Math.abs(result.reduce((sum, item) => sum + item.weight, 0) - 1) < 1e-12);
+});
+
+test("Fuzzy AHP exposes synthetic extents and degree of possibility details", () => {
+  const thesisCriteria = [
+    { _id: "h", name: "Harga", pairwise: [{ criterion: "f", judgment: 3 }, { criterion: "r", judgment: 3 }, { criterion: "q", judgment: 3 }] },
+    { _id: "k", name: "Kualitas", pairwise: [{ criterion: "h", judgment: 5 }, { criterion: "p", judgment: 3 }, { criterion: "f", judgment: 5 }, { criterion: "r", judgment: 7 }, { criterion: "q", judgment: 5 }] },
+    { _id: "p", name: "Pengiriman", pairwise: [{ criterion: "h", judgment: 7 }, { criterion: "f", judgment: 7 }, { criterion: "r", judgment: 5 }, { criterion: "q", judgment: 3 }] },
+    { _id: "f", name: "Fleksibilitas", pairwise: [{ criterion: "r", judgment: 3 }, { criterion: "q", judgment: 3 }] },
+    { _id: "r", name: "Respons", pairwise: [{ criterion: "q", judgment: 3 }] },
+    { _id: "q", name: "Reputasi", pairwise: [] }
+  ];
+  const result = calculateFuzzyAHPDetails(thesisCriteria);
+  assert.equal(result.matrix.length, 6);
+  assert.equal(result.rowSums.length, 6);
+  assert.equal(result.syntheticExtents.length, 6);
+  assert.equal(result.possibilityMatrix.length, 6);
+  assert.equal(result.possibilityMatrix.every((row) => row.length === 6), true);
+  assert.ok(Math.abs(result.weights[0].weight - 0.17669812151783493) < 1e-12);
+  assert.ok(Math.abs(result.weights[1].weight - 0.33335107944075976) < 1e-12);
+  assert.ok(Math.abs(result.weights[2].weight - 0.3144189274170653) < 1e-12);
+  assert.equal(result.weights[5].dPrime, 0);
 });
 
 test("TOPSIS uses the explicitly saved criterion weights", () => {
@@ -81,6 +102,56 @@ test("TOPSIS ranks generic alternatives using benefit and cost directions", () =
   assert.equal(result.rankings[0].alternativeId, "alpha");
   assert.equal(result.rankings[0].rank, 1);
   assert.ok(result.rankings[0].score > result.rankings[1].score);
+});
+
+test("TOPSIS calculates supplier scores without intermediate rounding", () => {
+  const thesisCriteria = [
+    { _id: "h", name: "Harga", type: "cost", pairwise: [] },
+    { _id: "k", name: "Kualitas", type: "benefit", pairwise: [] },
+    { _id: "p", name: "Pengiriman", type: "benefit", pairwise: [] },
+    { _id: "f", name: "Fleksibilitas", type: "benefit", pairwise: [] },
+    { _id: "r", name: "Respons", type: "cost", pairwise: [] },
+    { _id: "q", name: "Reputasi", type: "benefit", pairwise: [] }
+  ];
+  const thesisWeights = [
+    { criterion: "h", weight: 0.17669812151783493 },
+    { criterion: "k", weight: 0.33335107944075976 },
+    { criterion: "p", weight: 0.3144189274170653 },
+    { criterion: "f", weight: 0.12343263412753454 },
+    { criterion: "r", weight: 0.05209923749680545 },
+    { criterion: "q", weight: 0 }
+  ];
+  const supplierRows = [
+    ["S01", "Supplier 1", [45, 3, 90, 4, 4, 3]],
+    ["S02", "Supplier 2", [50, 2, 80, 5, 6, 2]],
+    ["S03", "Supplier 3", [40, 4, 95, 3, 3, 4]],
+    ["S04", "Supplier 4", [55, 1, 75, 5, 8, 1]],
+    ["S05", "Supplier 5", [48, 3, 85, 4, 5, 3]]
+  ];
+  const thesisAlternatives = supplierRows.map(([alternativeId, name, values]) => ({
+    _id: alternativeId,
+    nama_supplier: name,
+    evaluations: values.map((value, index) => ({
+      criterion: { toString: () => thesisCriteria[index]._id },
+      value
+    }))
+  }));
+  const result = calculateRanking(thesisCriteria, thesisAlternatives, thesisWeights);
+  assert.deepEqual(
+    result.rankings.map((item) => [item.alternative, Number(item.score.toFixed(3))]),
+    [
+      ["Supplier 3", 0.866],
+      ["Supplier 1", 0.667],
+      ["Supplier 5", 0.649],
+      ["Supplier 2", 0.354],
+      ["Supplier 4", 0.134]
+    ]
+  );
+  assert.ok(result.topsisDetails.denominators.length === 6);
+  assert.ok(Math.abs(result.topsisDetails.denominators[0] - 107.02336193560731) < 1e-12);
+  assert.ok(Math.abs(result.topsisDetails.idealBest[0] - 0.06604095) < 1e-7);
+  assert.ok(Math.abs(result.topsisDetails.idealWorst[0] - 0.09080631) < 1e-7);
+  assert.equal(result.topsisDetails.distances[0].name, "Supplier 1");
 });
 
 test("calculation rejects an incomplete alternative evaluation", () => {

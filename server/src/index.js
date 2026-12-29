@@ -22,7 +22,7 @@ import {
   createAlternatifController,
   saveAlternativeEvaluations
 } from "./alternatifController.js";
-import { calculateFuzzyAHPWeights, calculateRanking } from "./decision.js";
+import { calculateFuzzyAHPWeights, calculateFuzzyAHPDetails, calculateRanking } from "./decision.js";
 import { roleAllowed } from "./permissions.js";
 import { nextAvailableAlternativeId } from "./alternativeIds.js";
 import { syncThesisData } from "./seedSkripsi.js";
@@ -200,6 +200,7 @@ app.use("/api/criteria", createKriteriaController({
   requiredText,
   InputError,
   calculateFuzzyAHPWeights,
+  calculateFuzzyAHPDetails,
   fingerprintCriteria
 }));
 app.use("/api/alternatives", createAlternatifController({
@@ -288,8 +289,16 @@ app.delete("/api/decision-models/:id", allowRoles("manager"), asyncRoute(async (
     laporanModel.deleteMany({ decisionModel: decisionModel._id }),
     decisionModel.deleteOne()
   ];
-  if (await mongoose.connection.db.listCollections({ name: "calculations" }, { nameOnly: true }).hasNext()) {
-    removals.push(mongoose.connection.collection("calculations").deleteMany({ decisionModel: decisionModel._id }));
+  const legacyCollectionNames = new Set(
+    (await mongoose.connection.db.listCollections({}, { nameOnly: true }).toArray())
+      .map((collection) => collection.name)
+  );
+  for (const collectionName of ["calculations", "perhitungan", "laporan"]) {
+    if (legacyCollectionNames.has(collectionName)) {
+      removals.push(mongoose.connection.collection(collectionName).deleteMany({
+        decisionModel: decisionModel._id
+      }));
+    }
   }
   await Promise.all(removals);
   return response.status(204).end();
@@ -410,6 +419,9 @@ async function migratePerhitunganCollection() {
 
   const source = db.collection("calculations");
   const target = db.collection("perhitungan");
+  const validDecisionModelIds = new Set(
+    (await DecisionModel.find({}, "_id").lean()).map((model) => model._id.toString())
+  );
   const cursor = source.find({});
   let batch = [];
   let copied = 0;
@@ -432,6 +444,7 @@ async function migratePerhitunganCollection() {
   }
 
   for await (const document of cursor) {
+    if (!document.decisionModel || !validDecisionModelIds.has(document.decisionModel.toString())) continue;
     batch.push(document);
     if (batch.length === 500) {
       await copyBatch(batch);
@@ -453,6 +466,9 @@ async function migrateLaporanCollection() {
 
   const source = db.collection("perhitungan");
   const target = db.collection("laporan");
+  const validDecisionModelIds = new Set(
+    (await DecisionModel.find({}, "_id").lean()).map((model) => model._id.toString())
+  );
   const cursor = source.find({});
   let batch = [];
   let copied = 0;
@@ -475,6 +491,7 @@ async function migrateLaporanCollection() {
   }
 
   for await (const document of cursor) {
+    if (!document.decisionModel || !validDecisionModelIds.has(document.decisionModel.toString())) continue;
     batch.push(document);
     if (batch.length === 500) {
       await copyBatch(batch);

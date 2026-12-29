@@ -50,7 +50,15 @@ function formatMatrixValue(value) {
     const denominator = Math.round(1 / value);
     if (Math.abs(value - 1 / denominator) < 1e-10) return `1/${denominator}`;
   }
-  return Number(value.toFixed(3)).toString();
+  return String(value);
+}
+
+function formatFullValue(value) {
+  return Number.isFinite(Number(value)) ? String(Number(value)) : "0";
+}
+
+function formatRoundedThree(value) {
+  return Number.isFinite(Number(value)) ? Number(value).toFixed(3) : "0.000";
 }
 
 export function kriteriaView({
@@ -155,8 +163,28 @@ export function kriteriaView({
     <section className="panel weight-management"><div className="panel-heading"><div><h2>Bobot Fuzzy AHP</h2><p>Hitung dan simpan bobot agar dapat digunakan untuk perangkingan alternatif.</p></div><div className="weight-actions"><button className="button success" onClick={previewWeights} disabled={criteria.length < 2 || calculatingWeights || savingWeights}><Activity size={15} /> Hitung bobot kriteria</button>{weightPreview && <button className="button primary" onClick={saveWeights} disabled={savingWeights || calculatingWeights}><Check size={15} /> Simpan bobot kriteria</button>}</div></div>
       {savedWeights.isCurrent && !weightPreview && <div className="weight-status saved"><Check size={16} /><span>Bobot sudah tersimpan dan siap digunakan untuk perhitungan alternatif.</span></div>}
       {!savedWeights.isCurrent && <div className="weight-status stale"><CircleHelp size={16} /><span>Bobot belum tersimpan atau perbandingan kriteria berubah. Hitung lalu simpan bobot terbaru.</span></div>}
-      {weightPreview && <div className="table-scroll"><table className="data-table weight-preview-table"><thead><tr><th>KRITERIA</th><th>NILAI d'</th><th>BOBOT PRIORITAS</th></tr></thead><tbody>{weightPreview.weights.map((item) => <tr key={item.criterion}><td>{item.name}</td><td>{(item.dPrime ?? item.weight).toFixed(3)}</td><td>{item.weight.toFixed(3)}</td></tr>)}</tbody><tfoot><tr><th colSpan="2">Total bobot</th><th>{weightPreview.weights.reduce((sum, item) => sum + item.weight, 0).toFixed(3)}</th></tr></tfoot></table><p className="weight-method-note">Nilai d' adalah nilai minimum degree of possibility pada tiap baris, sesuai metode Fuzzy AHP Chang’s Extent.</p></div>}
-      {!weightPreview && savedWeights.isCurrent && <div className="table-scroll"><table className="data-table weight-preview-table"><thead><tr><th>KRITERIA</th><th>BOBOT PRIORITAS TERSIMPAN</th></tr></thead><tbody>{savedWeights.weights.map((item) => <tr key={item.criterion}><td>{item.name}</td><td>{item.weight.toFixed(3)}</td></tr>)}</tbody></table></div>}
+      {weightPreview && <div className="weight-preview-details">
+        <div className="table-scroll"><table className="data-table weight-preview-table"><thead><tr><th>KRITERIA</th><th>NILAI d'</th><th>BOBOT PRIORITAS</th><th>PEMBULATAN 3 ANGKA</th></tr></thead><tbody>{weightPreview.weights.map((item) => <tr key={item.criterion}><td>{item.name}</td><td>{formatFullValue(item.dPrime ?? item.weight)}</td><td>{formatFullValue(item.weight)}</td><td>{formatRoundedThree(item.weight)}</td></tr>)}</tbody><tfoot><tr><th colSpan="3">Total bobot</th><th>{formatRoundedThree(weightPreview.weights.reduce((sum, item) => sum + item.weight, 0))}</th></tr></tfoot></table><p className="weight-method-note">Nilai d' adalah nilai minimum degree of possibility pada tiap baris, sesuai metode Fuzzy AHP Chang's Extent.</p></div>
+        {weightPreview.details && <>
+          <div className="weight-detail-section">
+            <h3>Matriks perbandingan TFN</h3>
+            <div className="table-scroll"><table className="data-table weight-preview-table"><thead><tr><th>KRITERIA</th>{criteria.map((criterion) => <th key={criterion.id_kriteria}>{criterion.name}<small> L / M / U</small></th>)}</tr></thead><tbody>{criteria.map((criterion, rowIndex) => <tr key={criterion.id_kriteria}><td><strong>{criterion.name}</strong></td>{weightPreview.details.matrix[rowIndex].map((value, columnIndex) => <td key={criteria[columnIndex].id_kriteria}>{value.map(formatFullValue).join(" / ")}</td>)}</tr>)}</tbody></table></div>
+          </div>
+          <div className="weight-detail-section">
+            <h3>Jumlah baris dan fuzzy synthetic extent</h3>
+            <div className="table-scroll"><table className="data-table weight-preview-table"><thead><tr><th>KRITERIA</th><th>Total L</th><th>Total M</th><th>Total U</th><th>S (l, m, u)</th></tr></thead><tbody>{criteria.map((criterion, index) => <tr key={criterion.id_kriteria}><td>{criterion.name}</td>{weightPreview.details.rowSums[index].map((value, columnIndex) => <td key={columnIndex}>{formatFullValue(value)}</td>)}<td>{weightPreview.details.syntheticExtents[index].map(formatFullValue).join(" / ")}</td></tr>)}</tbody></table></div>
+          </div>
+          <div className="weight-detail-section">
+            <h3>Degree of possibility</h3>
+            <div className="table-scroll"><table className="data-table weight-preview-table"><thead><tr><th>V(Si ≥ Sj)</th>{criteria.map((criterion) => <th key={criterion.id_kriteria}>{criterion.name}</th>)}</tr></thead><tbody>{criteria.map((criterion, rowIndex) => <tr key={criterion.id_kriteria}><td><strong>{criterion.name}</strong></td>{weightPreview.details.possibilityMatrix[rowIndex].map((value, columnIndex) => <td key={criteria[columnIndex].id_kriteria}>{formatFullValue(value)}</td>)}</tr>)}</tbody></table></div>
+          </div>
+          <div className="weight-detail-section">
+            <h3>Nilai d′ dan normalisasi bobot</h3>
+            <div className="table-scroll"><table className="data-table weight-preview-table"><thead><tr><th>KRITERIA</th><th>d′ (V minimum)</th><th>BOBOT NORMAL</th></tr></thead><tbody>{weightPreview.weights.map((item) => <tr key={item.criterion}><td>{item.name}</td><td>{formatFullValue(item.dPrime)}</td><td>{formatFullValue(item.weight)}</td></tr>)}</tbody><tfoot><tr><th>Total</th><th>{formatFullValue(weightPreview.details.total)}</th><th>{formatFullValue(weightPreview.weights.reduce((sum, item) => sum + item.weight, 0))}</th></tr></tfoot></table></div>
+          </div>
+        </>}
+      </div>}
+      {!weightPreview && savedWeights.isCurrent && <div className="table-scroll"><table className="data-table weight-preview-table"><thead><tr><th>KRITERIA</th><th>BOBOT PRIORITAS TERSIMPAN</th><th>PEMBULATAN 3 ANGKA</th></tr></thead><tbody>{savedWeights.weights.map((item) => <tr key={item.criterion}><td>{item.name}</td><td>{formatFullValue(item.weight)}</td><td>{formatRoundedThree(item.weight)}</td></tr>)}</tbody></table></div>}
     </section>
     <section className="panel pairwise-panel"><div className="panel-heading"><h2>Perbandingan kriteria</h2><span>{criteria.length > 1 ? `${criteria.length * (criteria.length - 1) / 2} soal · ` : ""}Skala 1–9</span></div>
       {criteria.length > 1 ? <><p className="pairwise-description">Pilih kriteria yang lebih penting dan tingkat kepentingannya. Matriks TFN di kanan akan mengikuti pilihan Anda, termasuk nilai kebalikannya.</p>

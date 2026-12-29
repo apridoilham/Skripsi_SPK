@@ -12,7 +12,12 @@ export const fuzzyScale = {
 
 export function calculateFuzzyAHPWeights(criteria) {
   if (criteria.length < 2) throw new Error("Minimal diperlukan dua kriteria untuk menghitung bobot.");
-  const size = criteria.length;
+  const details = calculateFuzzyAHPDetails(criteria);
+  return details.weights;
+}
+
+export function calculateFuzzyAHPDetails(criteria) {
+  if (criteria.length < 2) throw new Error("Minimal diperlukan dua kriteria untuk menghitung bobot.");
   const matrix = criteria.map((criterion, row) => criteria.map((other, column) => {
     if (row === column) return [1, 1, 1];
     const judgment = criterion.pairwise.find((pair) => pair.criterion.toString() === other._id.toString())?.judgment;
@@ -45,12 +50,80 @@ export function calculateFuzzyAHPWeights(criteria) {
   );
   const total = minimumPossibilities.reduce((sum, value) => sum + value, 0);
   if (total === 0) throw new Error("Perbandingan kriteria tidak menghasilkan bobot yang dapat dinormalisasi.");
-  return criteria.map((criterion, index) => ({
+  const weights = criteria.map((criterion, index) => ({
     criterion: criterion._id.toString(),
     name: criterion.name,
     dPrime: minimumPossibilities[index],
     weight: minimumPossibilities[index] / total
   }));
+  const possibilityMatrix = syntheticExtents.map((extent) =>
+    syntheticExtents.map((other) => possibility(extent, other))
+  );
+  return {
+    matrix,
+    rowSums,
+    grandTotal,
+    syntheticExtents,
+    possibilityMatrix,
+    minimumPossibilities,
+    total,
+    weights
+  };
+}
+
+export function calculateTOPSISDetails(criteria, alternatives, weights) {
+  const values = alternatives.map((alternative) => criteria.map((criterion) => {
+    const evaluation = alternative.evaluations.find((item) => item.criterion.toString() === criterion._id.toString());
+    if (!evaluation || evaluation.value <= 0) {
+      throw new Error(`Nilai kriteria "${criterion.name}" untuk alternatif "${alternative.name || alternative.nama_supplier || alternative.companyName}" belum lengkap atau tidak valid.`);
+    }
+    return evaluation.value;
+  }));
+  const denominators = criteria.map((_, column) =>
+    Math.sqrt(values.reduce((sum, row) => sum + row[column] ** 2, 0))
+  );
+  const normalized = values.map((row) => row.map((value, column) =>
+    value / denominators[column]
+  ));
+  const weighted = normalized.map((row) => row.map((value, column) =>
+    value * weights[column]
+  ));
+  const idealBest = criteria.map((criterion, column) => {
+    const columnValues = weighted.map((row) => row[column]);
+    return criterion.type === "benefit" ? Math.max(...columnValues) : Math.min(...columnValues);
+  });
+  const idealWorst = criteria.map((criterion, column) => {
+    const columnValues = weighted.map((row) => row[column]);
+    return criterion.type === "benefit" ? Math.min(...columnValues) : Math.max(...columnValues);
+  });
+  const distances = alternatives.map((alternative, index) => {
+    const distanceBest = Math.sqrt(weighted[index].reduce((sum, value, column) =>
+      sum + (value - idealBest[column]) ** 2, 0
+    ));
+    const distanceWorst = Math.sqrt(weighted[index].reduce((sum, value, column) =>
+      sum + (value - idealWorst[column]) ** 2, 0
+    ));
+    const totalDistance = distanceBest + distanceWorst;
+    return {
+      alternativeId: alternative._id.toString(),
+      name: alternative.name || alternative.nama_supplier || alternative.companyName,
+      distanceBest,
+      distanceWorst,
+      preference: totalDistance === 0 ? 0.5 : distanceWorst / totalDistance
+    };
+  });
+  return {
+    alternatives: alternatives.map((alternative) => ({
+      alternativeId: alternative._id.toString(),
+      name: alternative.name || alternative.nama_supplier || alternative.companyName
+    })),
+    denominators,
+    normalized,
+    weighted,
+    idealBest,
+    idealWorst,
+    distances
+  };
 }
 
 export function calculateRanking(criteria, alternatives, savedWeights) {
@@ -69,51 +142,19 @@ export function calculateRanking(criteria, alternatives, savedWeights) {
   if (Math.abs(weights.reduce((sum, weight) => sum + weight, 0) - 1) > 1e-8) {
     throw new Error("Bobot kriteria tersimpan tidak valid. Hitung dan simpan ulang bobot kriteria.");
   }
-  const values = alternatives.map((alternative) => criteria.map((criterion) => {
-    const evaluation = alternative.evaluations.find((item) => item.criterion.toString() === criterion._id.toString());
-    if (!evaluation || evaluation.value <= 0) {
-      throw new Error(`Nilai kriteria "${criterion.name}" untuk alternatif "${alternative.name || alternative.nama_supplier || alternative.companyName}" belum lengkap atau tidak valid.`);
-    }
-    return evaluation.value;
-  }));
-  const denominators = criteria.map((_, column) =>
-    Math.sqrt(values.reduce((sum, row) => sum + row[column] ** 2, 0))
-  );
-  const weightsForCalculation = weights.map((weight) => Math.round(weight * 1000) / 1000);
-  const normalized = values.map((row) => row.map((value, column) =>
-    Math.round((value / denominators[column]) * 1000) / 1000
-  ));
-  const weighted = normalized.map((row) => row.map((value, column) =>
-    Math.round((value * weightsForCalculation[column]) * 1000) / 1000
-  ));
-  const idealBest = criteria.map((criterion, column) => {
-    const columnValues = weighted.map((row) => row[column]);
-    return criterion.type === "benefit" ? Math.max(...columnValues) : Math.min(...columnValues);
-  });
-  const idealWorst = criteria.map((criterion, column) => {
-    const columnValues = weighted.map((row) => row[column]);
-    return criterion.type === "benefit" ? Math.min(...columnValues) : Math.max(...columnValues);
-  });
-  const rankings = alternatives.map((alternative, index) => {
-    const distanceBest = Math.sqrt(weighted[index].reduce((sum, value, column) =>
-      sum + (value - idealBest[column]) ** 2, 0
-    ));
-    const distanceWorst = Math.sqrt(weighted[index].reduce((sum, value, column) =>
-      sum + (value - idealWorst[column]) ** 2, 0
-    ));
-    const distanceBestRounded = Math.round(distanceBest * 1000) / 1000;
-    const distanceWorstRounded = Math.round(distanceWorst * 1000) / 1000;
-    const totalDistance = distanceBestRounded + distanceWorstRounded;
-    return {
-      alternative: alternative.name || alternative.nama_supplier || alternative.companyName,
-      alternativeId: alternative._id,
-      score: Math.round((totalDistance === 0 ? 0.5 : distanceWorstRounded / totalDistance) * 1000) / 1000
-    };
-  }).sort((a, b) => b.score - a.score)
+  const details = calculateTOPSISDetails(criteria, alternatives, weights);
+  const rankings = details.distances
+    .map((item) => ({
+      alternative: item.name,
+      alternativeId: item.alternativeId,
+      score: item.preference
+    }))
+    .sort((a, b) => b.score - a.score)
     .map((item, index) => ({ ...item, rank: index + 1 }));
 
   return {
     weights: criteria.map((criterion, index) => ({ criterion: criterion._id, name: criterion.name, weight: weights[index] })),
+    topsisDetails: details,
     rankings
   };
 }

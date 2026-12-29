@@ -10,7 +10,7 @@ function evaluationCriterionId(evaluation) {
 
 function formatCriterionScore(value) {
   const number = Number(value);
-  return Number.isFinite(number) ? (Number.isInteger(number) ? String(number) : number.toFixed(3)) : "0";
+  return Number.isFinite(number) ? String(number) : "0";
 }
 
 export function alternatifView({

@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 
 export function createLaporanController({
   laporanModel,
@@ -42,6 +43,20 @@ export function createLaporanController({
       _id: report._id,
       decisionModel: decisionModel._id
     });
+    if (mongoose.connection.readyState === 1) {
+      const db = mongoose.connection.db;
+      const legacyCollectionNames = new Set(
+        (await db.listCollections({}, { nameOnly: true }).toArray())
+          .map((collection) => collection.name)
+      );
+      for (const collectionName of ["calculations", "perhitungan", "laporan"]) {
+        if (legacyCollectionNames.has(collectionName)) {
+          await db.collection(collectionName).deleteOne({
+            _id: report._id
+          });
+        }
+      }
+    }
     return response.status(204).end();
   }));
 

@@ -100,6 +100,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .weight-status.stale { border-color: #e8d4a7; background: #fffaf0; color: #735314; }
 .weight-preview-table tfoot th { background: #f8f9fa; }
 .weight-method-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+.weight-preview-details { display: grid; gap: 14px; }
+.weight-detail-section { padding-top: 12px; border-top: 1px solid var(--line); }
+.weight-detail-section h3 { margin: 0 0 8px; font-size: 14px; }
+.weight-detail-section th small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
 .calculation-weight-warning { margin: 0 0 14px; }
 .calculation-flow ol { margin: 8px 0 0; padding-left: 22px; color: var(--muted); font-size: 14px; line-height: 1.8; }
 .calculation-existing { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }

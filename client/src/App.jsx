@@ -25,7 +25,7 @@ function evaluationCriterionId(evaluation) {
 
 function formatCriterionScore(value) {
   const number = Number(value);
-  return Number.isFinite(number) ? (Number.isInteger(number) ? String(number) : number.toFixed(3)) : "0";
+  return Number.isFinite(number) ? String(number) : "0";
 }
 
 const rolePages = {
@@ -377,7 +377,7 @@ function EmptyState({ icon: Icon, title, body, action }) {
 }
 
 function RankingTable({ rankings, labels }) {
-  return <div className="table-scroll"><table className="data-table ranking-table"><thead><tr><th>PERINGKAT</th><th>NAMA {labels.singular.toLocaleUpperCase("id-ID")}</th><th>NILAI PREFERENSI (V)</th></tr></thead><tbody>{rankings.map((item) => <tr key={item.alternativeId}><td>{item.rank}</td><td>{item.alternative}</td><td>{item.score.toFixed(3)}</td></tr>)}</tbody></table></div>;
+  return <div className="table-scroll"><table className="data-table ranking-table"><thead><tr><th>PERINGKAT</th><th>NAMA {labels.singular.toLocaleUpperCase("id-ID")}</th><th>NILAI PREFERENSI (V)</th><th>PEMBULATAN 3 ANGKA</th></tr></thead><tbody>{rankings.map((item) => <tr key={item.alternativeId}><td>{item.rank}</td><td>{item.alternative}</td><td>{String(item.score)}</td><td>{Number(item.score).toFixed(3)}</td></tr>)}</tbody></table></div>;
 }
 
 function SweetAlert({ alert, onClose, onConfirm }) {

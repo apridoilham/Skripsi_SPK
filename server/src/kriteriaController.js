@@ -12,6 +12,7 @@ export function createKriteriaController({
   requiredText,
   InputError,
   calculateFuzzyAHPWeights,
+  calculateFuzzyAHPDetails,
   fingerprintCriteria
 }) {
   const kriteriaController = express.Router();
@@ -87,8 +88,10 @@ export function createKriteriaController({
     const decisionModel = await requireDecisionModel(request.body.modelId);
     const criteria = await kriteriaModel.find({ decisionModel: decisionModel._id }).sort({ _id: 1 }).lean();
     try {
+      const details = calculateFuzzyAHPDetails(criteria);
       return response.json({
-        weights: calculateFuzzyAHPWeights(criteria),
+        weights: details.weights,
+        details,
         criteriaFingerprint: fingerprintCriteria(criteria)
       });
     } catch (error) {

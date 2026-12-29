@@ -4,19 +4,33 @@ import {
 } from "lucide-react";
 
 function formatTopsisScore(value) {
-  return Number.isFinite(value) ? value.toFixed(3) : "0.000";
-}
-
-function roundThree(value) {
-  return Math.round((Number(value) || 0) * 1000) / 1000;
+  return Number.isFinite(Number(value)) ? String(Number(value)) : "0";
 }
 
 function calculateTopsisDetails(selectedReport) {
+  if (selectedReport?.topsisDetails?.distances?.length) {
+    const stored = selectedReport.topsisDetails;
+    const criteria = selectedReport.reportCriteria || [];
+    const alternatives = selectedReport.reportAlternatives || [];
+    return {
+      criteria,
+      alternatives,
+      weights: criteria.map((criterion) => Number(criterion.weight
+        ?? selectedReport.weights?.find((item) => item.criterion?.toString() === criterion.criterion?.toString())?.weight
+        ?? 0)),
+      denominators: stored.denominators || [],
+      normalized: stored.normalized || [],
+      weighted: stored.weighted || [],
+      idealBest: stored.idealBest || [],
+      idealWorst: stored.idealWorst || [],
+      distances: stored.distances
+    };
+  }
   const criteria = selectedReport?.reportCriteria || [];
   const alternatives = selectedReport?.reportAlternatives || [];
   if (!criteria.length || !alternatives.length) return null;
 
-  const weights = criteria.map((criterion) => roundThree(criterion.weight
+  const weights = criteria.map((criterion) => Number(criterion.weight
     ?? selectedReport.weights?.find((item) => item.criterion?.toString() === criterion.criterion?.toString())?.weight
     ?? 0));
 
@@ -29,9 +43,9 @@ function calculateTopsisDetails(selectedReport) {
     matrix.reduce((sum, row) => sum + (Number(row[column]) || 0) ** 2, 0)
   ));
   const normalized = matrix.map((row) => row.map((value, column) =>
-    roundThree(denominators[column] ? value / denominators[column] : 0)
+    denominators[column] ? value / denominators[column] : 0
   ));
-  const weighted = normalized.map((row) => row.map((value, column) => roundThree(value * (weights[column] || 0))));
+  const weighted = normalized.map((row) => row.map((value, column) => value * (weights[column] || 0)));
   const idealBest = criteria.map((criterion, column) => {
     const values = weighted.map((row) => row[column]);
     return criterion.type === "benefit" ? Math.max(...values) : Math.min(...values);
@@ -47,11 +61,9 @@ function calculateTopsisDetails(selectedReport) {
     const distanceWorst = Math.sqrt(weighted[index].reduce((sum, value, column) =>
       sum + (value - idealWorst[column]) ** 2, 0
     ));
-    const distanceBestRounded = roundThree(distanceBest);
-    const distanceWorstRounded = roundThree(distanceWorst);
-    const totalDistance = distanceBestRounded + distanceWorstRounded;
-    const preference = roundThree(totalDistance === 0 ? 0.5 : distanceWorstRounded / totalDistance);
-    return { alternativeId: alternative.alternativeId, name: alternative.name, distanceBest: distanceBestRounded, distanceWorst: distanceWorstRounded, preference };
+    const totalDistance = distanceBest + distanceWorst;
+    const preference = totalDistance === 0 ? 0.5 : distanceWorst / totalDistance;
+    return { alternativeId: alternative.alternativeId, name: alternative.name, distanceBest, distanceWorst, preference };
   });
 
   return { criteria, alternatives, weights, normalized, weighted, idealBest, idealWorst, distances };

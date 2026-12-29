@@ -27,6 +27,27 @@ export const perhitunganSchema = new mongoose.Schema({
       optionLabel: String
     }]
   }],
+  topsisDetails: {
+    _id: false,
+    alternatives: [{
+      _id: false,
+      alternativeId: String,
+      name: String
+    }],
+    denominators: [Number],
+    normalized: [[Number]],
+    weighted: [[Number]],
+    idealBest: [Number],
+    idealWorst: [Number],
+    distances: [{
+      _id: false,
+      alternativeId: String,
+      name: String,
+      distanceBest: Number,
+      distanceWorst: Number,
+      preference: Number
+    }]
+  },
   rankings: [{
     alternative: String,
     alternativeId: String,

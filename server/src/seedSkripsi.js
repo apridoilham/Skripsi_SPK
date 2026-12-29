@@ -163,7 +163,7 @@ export async function syncThesisData() {
   }, { upsert: true, new: true, runValidators: true });
 
   console.log("Bobot Fuzzy AHP berhasil dihitung dan disimpan:");
-  console.table(weights.map(w => ({ Kriteria: w.name, dPrime: w.dPrime.toFixed(3), Weight: w.weight.toFixed(3) })));
+  console.table(weights.map(w => ({ Kriteria: w.name, dPrime: String(w.dPrime), Weight: String(w.weight) })));
 
   // 6. Bersihkan alternatif lama untuk model ini
   await Supplier.deleteMany({ decisionModel: decisionModel._id });
@@ -270,6 +270,7 @@ export async function syncThesisData() {
     decisionModel: decisionModel._id,
     inputFingerprint,
     criteriaFingerprint,
+    topsisDetails: calculationResult.topsisDetails,
     calculatedBy: manager?._id || "U03",
     weights: calculationResult.weights,
     rankings: calculationResult.rankings.map(r => ({
@@ -310,7 +311,7 @@ export async function syncThesisData() {
   console.table(calculationResult.rankings.map(r => ({
     Rank: r.rank,
     Supplier: r.alternative,
-    Score: r.score.toFixed(3)
+    Score: String(r.score)
   })));
 
   await mongoose.disconnect();
